@@ -16,7 +16,7 @@
   --sand:#d8d2c6;
   --navy:#6d7fb5;
   --paper:#f7f5f0;
-  --serif:"Songti SC","SimSun","Noto Serif SC",Georgia,serif;
+  --serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong","SimSun",Georgia,serif;
   --mono:"Consolas","SFMono-Regular",Menlo,monospace;
 }
 
@@ -131,7 +131,7 @@ a{color:inherit;text-decoration:none}
 .card img{
   position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
   filter:saturate(.78) brightness(.58);transform:scale(1.02);
-  transition:transform .9s cubic-bezier(.2,.7,.2,1),filter .6s ease;
+  transition:transform .9s cubic-bezier(.2,.7,.2,1),filter .6s ease,translate .35s cubic-bezier(.2,.7,.2,1);
 }
 .card:after{
   content:"";position:absolute;inset:0;z-index:1;
@@ -572,3 +572,120 @@ footer .q7{
   transition:color .4s ease;
 }
 footer .q7:hover{color:rgba(229,142,176,.75)}
+
+/* ---------- 指针暖光 ---------- */
+#halo{
+  position:fixed;left:0;top:0;width:560px;height:560px;
+  margin:-280px 0 0 -280px;z-index:4;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,190,150,.13),rgba(255,170,130,.05) 42%,transparent 70%);
+  mix-blend-mode:screen;opacity:0;
+  transition:opacity 1.2s ease;will-change:transform;
+}
+#halo.on{opacity:1}
+@media (hover:none){#halo{display:none}}
+
+/* ---------- 阅读进度 ---------- */
+#prog{
+  position:fixed;left:0;top:0;height:2px;width:0;z-index:80;
+  background:linear-gradient(90deg,rgba(229,142,176,.78),rgba(143,134,201,.62) 68%,rgba(111,227,214,.5));
+  box-shadow:0 0 8px rgba(229,142,176,.3);
+  pointer-events:none;transition:width .12s linear;
+}
+@media (prefers-reduced-motion:reduce){#prog{transition:none}}
+
+/* ---------- 学院徽章 ---------- */
+.page-head{position:relative}
+.crest{
+  position:absolute;right:56px;top:50%;transform:translateY(-50%);
+  width:196px;height:196px;pointer-events:none;opacity:.92;
+  font-family:var(--serif);
+}
+@media (max-width:1240px){.crest{display:none}}
+
+/* ---------- 画廊聚光 ---------- */
+/* 指针落在某一张上时，其余退到暗处，像画廊里关掉其他射灯 */
+.g-grid:hover .g-item:not(:hover) img{
+  filter:saturate(.45) brightness(.45);
+  transform:scale(1.01);
+}
+.g-item:before{
+  content:attr(data-i);
+  position:absolute;left:10px;top:9px;z-index:2;
+  font-size:9.5px;letter-spacing:.24em;color:rgba(255,255,255,.92);
+  padding:3px 7px 3px 8px;border-radius:2px;
+  background:rgba(6,6,10,.52);backdrop-filter:blur(3px);
+  opacity:0;transform:translateY(-5px);
+  transition:opacity .38s ease,transform .38s ease;
+  pointer-events:none;
+}
+.g-item:hover:before{opacity:1;transform:none}
+
+/* 展签 —— 悬停时从底部滑出标题、类别与原始尺寸 */
+.g-tag{
+  position:absolute;left:0;right:0;bottom:0;z-index:3;
+  display:flex;flex-direction:column;gap:5px;
+  padding:30px 14px 13px;
+  background:linear-gradient(0deg,rgba(6,6,10,.94) 0%,rgba(6,6,10,.62) 58%,rgba(6,6,10,0) 100%);
+  transform:translateY(102%);opacity:0;
+  transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .3s ease;
+  pointer-events:none;
+}
+.g-item:hover .g-tag{transform:none;opacity:1}
+.g-tag b{font-size:12px;font-weight:400;letter-spacing:.07em;color:rgba(255,255,255,.95);line-height:1.5}
+.g-tag span{font-size:10px;letter-spacing:.14em;color:rgba(255,255,255,.5)}
+.g-cell:hover .g-cap{opacity:.18}
+.g-cap{transition:opacity .3s ease}
+@media (hover:none){
+  .g-grid:hover .g-item:not(:hover) img{filter:saturate(.88) brightness(.86);transform:none}
+  .g-item:before,.g-tag{display:none}
+  .g-cell:hover .g-cap{opacity:1}
+}
+
+/* ---------- 序章开页显影 ---------- */
+@keyframes develop{
+  from{opacity:.45;filter:blur(16px) brightness(.58) saturate(.66)}
+  55%{opacity:1}
+  to{opacity:1;filter:blur(0) brightness(1) saturate(1)}
+}
+.prologue img{animation:develop 1.15s cubic-bezier(.16,.8,.3,1) both}
+@media (prefers-reduced-motion:reduce){.prologue img{animation:none}}
+
+/* ---------- 四个世界 · 星图 ---------- */
+.starmap{padding:96px 56px 104px;border-top:1px solid var(--line)}
+.sm-stage{position:relative;height:280px;margin-top:30px}
+.sm-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sm-lines path{fill:none;stroke:rgba(255,255,255,.26);stroke-width:1;stroke-dasharray:2 7}
+.sm-node{
+  position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);
+  display:flex;flex-direction:column;align-items:center;gap:9px;
+  text-decoration:none;color:inherit;padding:12px 8px;
+}
+.sm-node i{
+  width:8px;height:8px;border-radius:50%;background:var(--c);
+  box-shadow:0 0 0 5px rgba(255,255,255,.05),0 0 22px 3px var(--c);
+  transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s;
+}
+.sm-node b{
+  font-family:var(--serif);font-size:15px;font-weight:400;letter-spacing:.13em;
+  color:rgba(234,231,225,.88);transition:color .35s;
+}
+.sm-node em{
+  font-style:normal;font-size:10px;letter-spacing:.16em;color:var(--ink-3);
+  opacity:0;transform:translateY(-4px);transition:opacity .35s,transform .35s;
+}
+.sm-node:hover i{transform:scale(1.7);box-shadow:0 0 0 6px rgba(255,255,255,.05),0 0 34px 7px var(--c)}
+.sm-node:hover b{color:#fff}
+.sm-node:hover em{opacity:1;transform:none}
+@media (max-width:760px){
+  .starmap{padding:64px 24px 72px}
+  .sm-stage{height:300px}
+  .sm-node b{font-size:12px;letter-spacing:.08em}
+  .sm-node em{display:none}
+}
+
+/* ---------- 彩蛋爆发层 ---------- */
+#starburst{position:fixed;inset:0;z-index:90;pointer-events:none}
+
+
+
+

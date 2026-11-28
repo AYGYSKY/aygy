@@ -330,15 +330,30 @@
   function render(){
     var arr = list();
     var show = expanded ? arr : arr.slice(0, STEP);
-    grid.innerHTML = show.map(function(x){
+    grid.innerHTML = show.map(function(x, i){
+      var n = (i + 1 < 10 ? '0' : '') + (i + 1);
       return '<div class="g-cell">'
-        + '<div class="g-item" data-src="' + x.src + '" data-t="' + x.t + '"><img loading="lazy" src="' + x.src + '" alt="' + x.t + '"></div>'
+        + '<div class="g-item" data-i="' + n + '" data-src="' + x.src + '" data-t="' + x.t + '" data-c="' + x.c + '"><img loading="lazy" src="' + x.src + '" alt="' + x.t + '"><div class="g-tag"><b>' + x.t + '</b><span>' + x.c + '</span></div></div>'
         + '<div class="g-cap"><em>' + x.t + '</em><span>' + x.c + '</span></div>'
         + '</div>';
     }).join('');
     countEl.textContent = arr.length + ' 幅';
     moreWrap.style.display = arr.length > STEP ? '' : 'none';
     moreBtn.textContent = expanded ? '收起' : ('展开全部 ' + arr.length + ' 幅');
+    fillDim();
+  }
+  function fillDim(){
+    var items = grid.querySelectorAll('.g-item');
+    Array.prototype.forEach.call(items, function(it){
+      var img = it.querySelector('img'), sp = it.querySelector('.g-tag span');
+      if(!img || !sp) return;
+      function set(){
+        if(!img.naturalWidth) return;
+        sp.textContent = it.getAttribute('data-c') + ' · ' + img.naturalWidth + ' × ' + img.naturalHeight;
+      }
+      if(img.complete && img.naturalWidth) set();
+      else img.addEventListener('load', set);
+    });
   }
   chips.forEach(function(b){
     b.addEventListener('click', function(){
@@ -359,8 +374,13 @@
 
   function paint(){
     var x = lbList[lbAt]; if(!x) return;
-    lbImg.src = x.src; lbImg.alt = x.t; lbCap.textContent = x.t;
+    lbImg.src = x.src; lbImg.alt = x.t;
+    lbCap.textContent = x.c ? (x.t + '\u3000\u00b7\u3000' + x.c) : x.t;
     lbIdxEl.textContent = lbList.length > 1 ? (lbAt + 1) + ' / ' + lbList.length : '';
+    if (lbList.length > 1) {
+      var nx = lbList[(lbAt + 1) % lbList.length];
+      if (nx) { var pre = new Image(); pre.src = nx.src; }
+    }
   }
   function openLb(list, i){ lbList = list; lbAt = i; lb.classList.add('on'); paint(); }
   function closeLb(){ lb.classList.remove('on'); lbList = []; }
@@ -372,7 +392,7 @@
   grid.addEventListener('click', function(e){
     var it = e.target.closest('.g-item'); if(!it) return;
     var shown = Array.prototype.slice.call(grid.querySelectorAll('.g-item'));
-    var list = shown.map(function(n){ return {src:n.dataset.src, t:n.dataset.t}; });
+    var list = shown.map(function(n){ return {src:n.dataset.src, t:n.dataset.t, c:n.dataset.c}; });
     openLb(list, shown.indexOf(it));
   });
 

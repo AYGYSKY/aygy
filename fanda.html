@@ -280,20 +280,70 @@
   .vault.bad{animation:vshake .42s}
   @keyframes vshake{0%,100%{transform:none}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
 
+  .vault-out{
+    margin-left:auto;background:transparent;border:1px solid var(--line-2);
+    color:var(--ink-3);font:inherit;font-size:10.5px;letter-spacing:.2em;
+    padding:5px 13px;border-radius:999px;cursor:pointer;transition:.3s;
+  }
+  .vault-out:hover{border-color:var(--pink);color:var(--pink)}
+  .vault-out[hidden]{display:none}
+
   /* 档案卡片（解锁后出现，点开看内容） */
   .arch-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:12px;margin:24px 0 0;max-width:940px}
   .arch-list[data-on="0"]{display:none}
   .arch{
     display:flex;flex-direction:column;justify-content:flex-start;min-height:112px;
-    width:100%;text-align:left;white-space:normal;cursor:pointer;
+    width:100%;text-align:left;white-space:normal;cursor:pointer;position:relative;
     border:1px solid var(--line);background:rgba(255,255,255,.02);
-    padding:18px 18px 16px;font:inherit;color:var(--ink);
+    padding:18px 18px 16px 20px;font:inherit;color:var(--ink);
     transition:border-color .3s,background .3s,transform .3s;
   }
+  .arch[hidden]{display:none}
+  .arch::before{
+    content:"";position:absolute;left:0;top:-1px;bottom:-1px;width:2.5px;
+    background:var(--line-2);opacity:.75;transition:opacity .3s,background .3s;
+  }
+  .arch[data-cat="在册"]::before{background:rgba(111,227,214,.5)}
+  .arch[data-cat="存疑"]::before{background:rgba(216,196,148,.55)}
+  .arch[data-cat="机密"]::before{background:rgba(217,138,138,.6)}
+  .arch[data-cat="未结案"]::before{background:rgba(143,134,201,.55)}
+  .arch[data-cat="残损"]::before{background:rgba(178,148,138,.5)}
+  .arch:hover::before{opacity:1}
   .arch:hover{border-color:var(--navy);background:rgba(109,127,181,.09);transform:translateY(-2px)}
-  .arch .arch-no{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;color:var(--navy);margin:0 0 12px}
-  .arch .arch-obj{display:block;font-size:13.5px;line-height:1.65;color:var(--ink)}
-  .arch .arch-meta{display:block;margin:10px 0 0;font-size:11px;line-height:1.5;letter-spacing:.06em;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .arch .arch-no{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.2em;
+    color:var(--navy);margin:0 0 12px;font-variant-numeric:tabular-nums}
+  .arch .arch-obj{display:block;font-size:13.5px;line-height:1.65;color:var(--ink);margin:0 0 2px}
+  .arch .arch-meta{display:block;margin:10px 0 0;font-size:10.5px;line-height:1.5;letter-spacing:.06em;
+    color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .arch .arch-meta i{font-style:normal;color:var(--ink-2);padding-bottom:1px;
+    border-bottom:1px solid rgba(255,255,255,.16);letter-spacing:.14em}
+  .arch[data-cat="在册"] .arch-meta i{color:rgba(111,227,214,.8);border-bottom-color:rgba(111,227,214,.3)}
+  .arch[data-cat="存疑"] .arch-meta i{color:rgba(216,196,148,.85);border-bottom-color:rgba(216,196,148,.3)}
+  .arch[data-cat="机密"] .arch-meta i{color:rgba(217,138,138,.88);border-bottom-color:rgba(217,138,138,.32)}
+  .arch[data-cat="未结案"] .arch-meta i{color:rgba(143,134,201,.85);border-bottom-color:rgba(143,134,201,.3)}
+  .arch[data-cat="残损"] .arch-meta i{color:rgba(196,170,160,.9);border-bottom-color:rgba(196,170,160,.32)}
+
+  /* 档案筛选与跳转 */
+  .vault-tools{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 20px}
+  .vf-row{display:flex;gap:6px;flex-wrap:wrap}
+  .vf{font:inherit;font-size:10.5px;letter-spacing:.16em;padding:5px 13px;border-radius:999px;
+    background:transparent;border:1px solid var(--line-2);color:var(--ink-3);cursor:pointer;transition:.25s}
+  .vf:hover{color:var(--ink-2);border-color:var(--line-3)}
+  .vf.on{color:var(--ink);border-color:rgba(229,142,176,.5);background:rgba(229,142,176,.07)}
+  .vf em{font-style:normal;opacity:.45;margin-left:7px;font-variant-numeric:tabular-nums}
+  .vf.on em{opacity:.7}
+  .vj-row{display:flex;align-items:center;gap:8px;margin-left:auto}
+  #vNo{width:96px;font:inherit;font-size:11px;letter-spacing:.16em;text-align:center;
+    background:transparent;border:1px solid var(--line-2);border-radius:999px;color:var(--ink-2);padding:5px 10px;transition:.25s}
+  #vNo::placeholder{color:var(--ink-3);opacity:.6}
+  #vNo:focus{outline:0;border-color:rgba(229,142,176,.45);color:var(--ink)}
+  #vJump{font:inherit;font-size:10.5px;letter-spacing:.18em;padding:5px 13px;border-radius:999px;
+    background:transparent;border:1px solid var(--line-2);color:var(--ink-3);cursor:pointer;transition:.25s}
+  #vJump:hover{color:var(--ink);border-color:rgba(229,142,176,.45)}
+  @media (max-width:760px){
+    .vj-row{margin-left:0;width:100%}
+    #vNo{width:100%}
+  }
 
   /* 档案正文放进灯箱时用站点深色 */
   .lb .doc .ps-page{max-width:none;margin:0;padding:0;border:0}
@@ -306,6 +356,20 @@
   .lb .doc .ps-square{color:var(--ink-2);letter-spacing:.24em}
   .lb .doc .ps-swap{font-size:13px;letter-spacing:.14em;color:var(--ink-2);margin:6px 0 20px;line-height:2}
   .lb .doc .ps-n{font-family:var(--serif);font-size:34px;color:var(--ink);margin:10px 0 0}
+
+  /* 档案内的名录表格（灯箱深色 / 打印黑字共用一套结构） */
+  .ps-table{width:100%;border-collapse:collapse;margin:16px 0 20px;font-size:12.5px;letter-spacing:.02em}
+  .ps-table th{text-align:left;font-weight:400;font-size:9.5px;letter-spacing:.2em;
+    color:var(--ink-3);border-bottom:1px solid var(--line-2);padding:0 12px 8px 0}
+  .ps-table td{padding:7px 12px 7px 0;border-bottom:1px solid var(--line);
+    vertical-align:top;line-height:1.68;color:var(--ink-2)}
+  .ps-table td:first-child{width:44px;color:var(--ink-3);font-variant-numeric:tabular-nums;font-size:11px}
+  .ps-table td:nth-child(2){width:120px;color:var(--ink)}
+  .ps-table td:nth-child(3){width:132px;color:var(--ink-2);font-size:11.5px;font-variant-numeric:tabular-nums}
+  .ps-table tr.gap td{opacity:.42}
+  .ps-table tr:last-child td{border-bottom:0}
+  .lb .doc .ps-table{margin:18px 0 22px}
+  .lb .doc .ps-table td{border-bottom-color:var(--line)}
 
 .print-secret{display:none !important}
 @media print{
@@ -347,6 +411,11 @@
     font-size:34pt; font-weight:700; color:#2a2a2a;
     margin-top:2pt; font-family:Georgia,serif; transform:rotate(-6deg); display:inline-block;
   }
+  .print-secret .ps-table{ font-size:9.5pt; margin:12pt 0 16pt }
+  .print-secret .ps-table th{ color:#666; border-bottom:1px solid #999; padding:0 10pt 5pt 0 }
+  .print-secret .ps-table td{ color:#222; border-bottom:1px solid #ddd; padding:3.4pt 10pt 3.4pt 0; line-height:1.62 }
+  .print-secret .ps-table td:first-child{ color:#888 }
+  .print-secret .ps-table td:nth-child(2){ color:#111 }
 }
 </style>
 <link rel="icon" href="assets/img/favicon.ico" sizes="any">
@@ -380,6 +449,87 @@
     <div class="stat"><b>15<em>岁以上</em></b><span>入学年龄</span></div>
     <div class="stat"><b>8<em>枚</em></b><span>一学期学费 · 中等晶币</span></div>
   </div>
+  <svg class="crest" viewBox="0 0 200 200" aria-hidden="true">
+    <defs>
+      <path id="crestArcTop" d="M 100,100 m -73,0 a 73,73 0 1,1 146,0"/>
+      
+    </defs>
+    <circle cx="100" cy="100" r="94" fill="none" stroke="rgba(228,220,206,.46)" stroke-width="1.05"/>
+    <circle cx="100" cy="100" r="89.5" fill="none" stroke="rgba(228,220,206,.26)" stroke-width=".6"/>
+    <g>
+      <line x1="100.00" y1="11.50" x2="100.00" y2="15.80" stroke="rgba(228,220,206,.40)" stroke-width=".9"/>
+      <line x1="115.37" y1="12.84" x2="115.04" y2="14.72" stroke="rgba(228,220,206,.22)" stroke-width=".5"/>
+      <line x1="130.27" y1="16.84" x2="129.62" y2="18.62" stroke="rgba(228,220,206,.22)" stroke-width=".5"/>
+      <line x1="144.25" y1="23.36" x2="143.30" y2="25.00" stroke="rgba(228,220,206,.22)" stroke-width=".5"/>
+      <line x1="156.89" y1="32.21" x2="154.12" y2="35.50" stroke="rgba(228,220,206,.40)" stroke-width=".9"/>
+      <line x1="167.79" y1="43.11" x2="166.34" y2="44.33" stroke="rgba(228,220,206,.22)" stroke-width=".5"/>
+      <line x1="176.64" y1="55.75" x2="175.00" y2="56.70" stroke="rgba(228,220,206,.22)" stroke-width=".5"/>
+      <line x1="183.16" y1="69.73" x2="181.38" y2="70.38" stroke="rgba(228,220,206,.22)" stroke-width=".5"/>
+      <line x1="187.16" y1="84.63" x2="182.92" y2="85.38" stroke="rgba(228,220,206,.40)" stroke-width=".9"/>
+      <line x1="188.50" y1="100.00" x2="186.60" y2="100.00" stroke="rgba(228,220,206,.22)" stroke-width=".5"/>
+      <line x1="187.16" y1="115.37" x2="185.28" y2="115.04" stroke="rgba(228,220,206,.22)" stroke-width=".5"/>
+      <line x1="183.16" y1="130.27" x2="181.38" y2="129.62" stroke="rgba(228,220,206,.22)" stroke-width=".5"/>
+      <line x1="176.64" y1="144.25" x2="172.92" y2="142.10" stroke="rgba(228,220,206,.40)" stroke-width=".9"/>
+      <line x1="167.79" y1="156.89" x2="166.34" y2="155.67" stroke="rgba(228,220,206,.22)" stroke-width=".5"/>
+      <line x1="156.89" y1="167.79" x2="155.67" y2="166.34" stroke="rgba(228,220,206,.22)" stroke-width=".5"/>
+      <line x1="144.25" y1="176.64" x2="143.30" y2="175.00" stroke="rgba(228,220,206,.22)" stroke-width=".5"/>
+      <line x1="130.27" y1="183.16" x2="128.80" y2="179.12" stroke="rgba(228,220,206,.40)" stroke-width=".9"/>
+      <line x1="115.37" y1="187.16" x2="115.04" y2="185.28" stroke="rgba(228,220,206,.22)" stroke-width=".5"/>
+      <line x1="100.00" y1="188.50" x2="100.00" y2="186.60" stroke="rgba(228,220,206,.22)" stroke-width=".5"/>
+      <line x1="84.63" y1="187.16" x2="84.96" y2="185.28" stroke="rgba(228,220,206,.22)" stroke-width=".5"/>
+      <line x1="69.73" y1="183.16" x2="71.20" y2="179.12" stroke="rgba(228,220,206,.40)" stroke-width=".9"/>
+      <line x1="55.75" y1="176.64" x2="56.70" y2="175.00" stroke="rgba(228,220,206,.22)" stroke-width=".5"/>
+      <line x1="43.11" y1="167.79" x2="44.33" y2="166.34" stroke="rgba(228,220,206,.22)" stroke-width=".5"/>
+      <line x1="32.21" y1="156.89" x2="33.66" y2="155.67" stroke="rgba(228,220,206,.22)" stroke-width=".5"/>
+      <line x1="23.36" y1="144.25" x2="27.08" y2="142.10" stroke="rgba(228,220,206,.40)" stroke-width=".9"/>
+      <line x1="16.84" y1="130.27" x2="18.62" y2="129.62" stroke="rgba(228,220,206,.22)" stroke-width=".5"/>
+      <line x1="12.84" y1="115.37" x2="14.72" y2="115.04" stroke="rgba(228,220,206,.22)" stroke-width=".5"/>
+      <line x1="11.50" y1="100.00" x2="13.40" y2="100.00" stroke="rgba(228,220,206,.22)" stroke-width=".5"/>
+      <line x1="12.84" y1="84.63" x2="17.08" y2="85.38" stroke="rgba(228,220,206,.40)" stroke-width=".9"/>
+      <line x1="16.84" y1="69.73" x2="18.62" y2="70.38" stroke="rgba(228,220,206,.22)" stroke-width=".5"/>
+      <line x1="23.36" y1="55.75" x2="25.00" y2="56.70" stroke="rgba(228,220,206,.22)" stroke-width=".5"/>
+      <line x1="32.21" y1="43.11" x2="33.66" y2="44.33" stroke="rgba(228,220,206,.22)" stroke-width=".5"/>
+      <line x1="43.11" y1="32.21" x2="45.88" y2="35.50" stroke="rgba(228,220,206,.40)" stroke-width=".9"/>
+      <line x1="55.75" y1="23.36" x2="56.70" y2="25.00" stroke="rgba(228,220,206,.22)" stroke-width=".5"/>
+      <line x1="69.73" y1="16.84" x2="70.38" y2="18.62" stroke="rgba(228,220,206,.22)" stroke-width=".5"/>
+      <line x1="84.63" y1="12.84" x2="84.96" y2="14.72" stroke="rgba(228,220,206,.22)" stroke-width=".5"/>
+    </g>
+    <text font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.2" letter-spacing="2.2"
+          fill="rgba(228,220,206,.68)" text-anchor="middle">
+      <textPath href="#crestArcTop" startOffset="50%">FANDA UNITED COLLEGE</textPath>
+    </text>
+    <path d="M100 4.6 l3.2 3.2 -3.2 3.2 -3.2 -3.2 z" fill="none" stroke="rgba(228,220,206,.5)" stroke-width=".7"/>
+    <path d="M100 195.4 l3.2 -3.2 -3.2 -3.2 -3.2 3.2 z" fill="none" stroke="rgba(228,220,206,.5)" stroke-width=".7"/>
+    <text x="100" y="177.5" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace"
+          font-size="6.3" letter-spacing="1.8" fill="rgba(228,220,206,.48)">EST. THE FIRST LAMP</text>
+    <circle cx="100" cy="100" r="62" fill="none" stroke="rgba(228,220,206,.30)" stroke-width=".7"/>
+    <circle cx="100" cy="100" r="62" fill="none" stroke="rgba(228,220,206,.20)" stroke-width="2.6" stroke-dasharray=".6 9"/>
+    <g>
+      <line x1="100.00" y1="42.00" x2="100.00" y2="64.00" stroke="rgba(232,226,214,.34)" stroke-width=".8"/>
+      <circle cx="100.00" cy="40.00" r="1.4" fill="none" stroke="rgba(232,226,214,.36)" stroke-width=".7"/>
+      <line x1="137.28" y1="55.57" x2="123.14" y2="72.42" stroke="rgba(232,226,214,.34)" stroke-width=".8"/>
+      <circle cx="138.57" cy="54.04" r="1.4" fill="none" stroke="rgba(232,226,214,.36)" stroke-width=".7"/>
+      <line x1="157.12" y1="89.93" x2="135.45" y2="93.75" stroke="rgba(232,226,214,.34)" stroke-width=".8"/>
+      <circle cx="159.09" cy="89.58" r="1.4" fill="none" stroke="rgba(232,226,214,.36)" stroke-width=".7"/>
+      <line x1="150.23" y1="129.00" x2="131.18" y2="118.00" stroke="rgba(232,226,214,.34)" stroke-width=".8"/>
+      <circle cx="151.96" cy="130.00" r="1.4" fill="none" stroke="rgba(232,226,214,.36)" stroke-width=".7"/>
+      <line x1="119.84" y1="154.50" x2="112.31" y2="133.83" stroke="rgba(232,226,214,.34)" stroke-width=".8"/>
+      <circle cx="120.52" cy="156.38" r="1.4" fill="none" stroke="rgba(232,226,214,.36)" stroke-width=".7"/>
+      <line x1="80.16" y1="154.50" x2="87.69" y2="133.83" stroke="rgba(232,226,214,.34)" stroke-width=".8"/>
+      <circle cx="79.48" cy="156.38" r="1.4" fill="none" stroke="rgba(232,226,214,.36)" stroke-width=".7"/>
+      <line x1="49.77" y1="129.00" x2="68.82" y2="118.00" stroke="rgba(232,226,214,.34)" stroke-width=".8"/>
+      <circle cx="48.04" cy="130.00" r="1.4" fill="none" stroke="rgba(232,226,214,.36)" stroke-width=".7"/>
+      <line x1="42.88" y1="89.93" x2="64.55" y2="93.75" stroke="rgba(232,226,214,.34)" stroke-width=".8"/>
+      <circle cx="40.91" cy="89.58" r="1.4" fill="none" stroke="rgba(232,226,214,.36)" stroke-width=".7"/>
+      <line x1="62.72" y1="55.57" x2="76.86" y2="72.42" stroke="rgba(232,226,214,.34)" stroke-width=".8"/>
+      <circle cx="61.43" cy="54.04" r="1.4" fill="none" stroke="rgba(232,226,214,.36)" stroke-width=".7"/>
+    </g>
+    <circle cx="100" cy="100" r="31" fill="rgba(229,142,176,.035)" stroke="rgba(229,142,176,.28)" stroke-width=".7"/>
+    <circle cx="100" cy="100" r="27.5" fill="none" stroke="rgba(229,142,176,.14)" stroke-width=".6"/>
+    <text x="100" y="101" text-anchor="middle" dominant-baseline="middle"
+          font-family="Songti SC,Noto Serif SC,serif" font-size="33"
+          fill="rgba(238,233,226,.88)" letter-spacing="1">泛</text>
+  </svg>
 </section>
 
 <section class="sec" id="rule">
@@ -607,7 +757,7 @@
 </section>
 
   <section class="sec" id="vault">
-  <div class="sec-head"><h2>内部档案</h2><span>限学院账号 · 未登录不可阅</span></div>
+  <div class="sec-head"><h2>内部档案</h2><span>限学院账号 · 未登录不可阅</span><button class="vault-out" id="vOut" type="button" hidden>登出</button></div>
   <div class="vault" id="vaultCard">
     <p class="vault-hint">以下为中央教学区内部归档，未经登记的阅览会被记在册上。<br>请输入学院账号与口令。</p>
     <div class="vault-form">
@@ -616,6 +766,13 @@
       <button id="vGo" type="button">进入</button>
     </div>
     <p class="vault-msg" id="vMsg"></p>
+  </div>
+  <div class="vault-tools" id="vTools" hidden>
+    <div class="vf-row" id="vCats"></div>
+    <div class="vj-row">
+      <input id="vNo" type="text" inputmode="numeric" maxlength="3" placeholder="001 – 085" aria-label="按编号跳转">
+      <button id="vJump" type="button">跳转</button>
+    </div>
   </div>
   <div class="arch-list" id="vaultList" data-on="0"></div>
 </section>
@@ -631,6 +788,65 @@
   <p>她每天都来上课。同班没有人记得她坐在哪。</p>
   <p class="ps-note">附注：第九周有人来问过这件事。此条转行政校长办公室并案 —— 见 007。</p>
   <p class="ps-sign">归档人：<span class="ps-square">■■■■</span></p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 002</h1>
+  <p class="ps-meta">类别：在册　　经手：招生注册处　　副本</p>
+  <p class="ps-lead">对象：一份被退回的录取通知书。</p>
+  <p>收件人一栏的姓名被剪去一角，剪刀口整齐，剩下的笔画只够看出是个单名。</p>
+  <p>退回原因盖在邮戳上方：「查无此地」。邮戳日期比发出日期晚了十一年。</p>
+  <p class="ps-note">附注：本区各邮局的退件记录中，无此件。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　招生注册处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 003</h1>
+  <p class="ps-meta">类别：在册　　经手：教务处　　正本</p>
+  <p class="ps-lead">对象：一张贴在公告栏上的课程表。</p>
+  <p>十二个学年、六个级段、九所学院，格子印得很满。</p>
+  <p>唯一的空格在夜间观察课，教室一栏写着「跟随」。</p>
+  <p>该课无授课教师、无学分、无考核，报满即止。</p>
+  <p class="ps-note">附注：此课每年都在表上，从未有人见它开课，也从未有人见它取消。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　教务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 004</h1>
+  <p class="ps-meta">类别：在册　　经手：宿管处　　正本</p>
+  <p class="ps-lead">对象：一间宿舍的床铺登记。</p>
+  <p>十二号楼三层最东一间，登记入住四人，床铺四张。</p>
+  <p>押金收据与钥匙签收也是四份，编号连号。</p>
+  <p>查房记录连着九年写「四床四人，正常」。</p>
+  <p class="ps-note">附注：该房实测可放床三张。第四张的位置现在堆着杂物，地面有四处压痕。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　宿管处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 005</h1>
+  <p class="ps-meta">类别：在册　　经手：图书馆　　副本</p>
+  <p class="ps-lead">对象：一张借阅卡。</p>
+  <p>正面姓名处磨得只剩一层纸毛，编号可读：L-2331。</p>
+  <p>借阅记录止于某一日，其后三十七行空白。</p>
+  <p>卡片右下有一道新折痕，指压过的地方微微发亮。</p>
+  <p class="ps-note">附注：L-2331 名下在册图书零册。空白三十七行的时间跨度是十四年。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　图书馆</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 006</h1>
+  <p class="ps-meta">类别：在册　　经手：总务处　　正本</p>
+  <p class="ps-lead">对象：一年的食堂菜单。</p>
+  <p>每日菜品排得齐整，笔迹同一人，墨色半月一换。</p>
+  <p>某年秋，连着四十一天，三餐一栏全部写着「今日无供」。</p>
+  <p>第四十二天恢复正常，菜色与中断前一日完全接续。</p>
+  <p class="ps-note">附注：同期采购账目无中断，进货量不减。四十一天里厨工照常上工，照常领薪。<br>另：这一年厨师长换了三位，拿手菜各不同，菜单上的署名始终是「灶上」。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　总务处</p>
 </article>
 
 <article class="ps-page ps-007">
@@ -655,6 +871,66 @@
 
 <article class="ps-page">
   <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 008</h1>
+  <p class="ps-meta">类别：残损　　经手：医务室　　正本</p>
+  <p class="ps-lead">对象：一名学生的历年体检表（残缺）。</p>
+  <p>共九页，第三页起右下角被虫蛀，逐年扩大。</p>
+  <p>身高一栏，九年来填的是同一个数字。笔迹每页不同。</p>
+  <p>蛀孔正好落在第九页的结论栏上，只剩「健康」二字的下半。</p>
+  <p class="ps-note">附注：该生学籍在册，九年后正常毕业，无转学、无退学、无休学。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　医务室</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 009</h1>
+  <p class="ps-meta">类别：存疑　　经手：门卫处　　正本</p>
+  <p class="ps-lead">对象：一册访客登记。</p>
+  <p>连续七夜，同一时刻——第三声钟之后、第四声之前——有人登记入校。</p>
+  <p>登记的姓名七日不同，笔迹完全相同。</p>
+  <p>七条记录之后的「离校时间」一栏，全部空白。</p>
+  <p class="ps-note">附注：第七夜之后登记中断。第八夜起，门卫换了人，登记簿也换了新的一本。<br>旧簿被前一任门卫带走，据其家人说，是「留作家传」。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　门卫处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 010</h1>
+  <p class="ps-meta">类别：在册　　经手：校务处　　正本</p>
+  <p class="ps-lead">对象：钟楼的报时记录。</p>
+  <p>每日四响，逐日勾注，一年三百六十五格，从不缺漏。</p>
+  <p>某一格写着「未响」，无理由。</p>
+  <p>旁边的签注是：「钟在，人在，不响。」</p>
+  <p class="ps-note">附注：当日在岗校工三人，问询记录一致：「听见了，响了。」</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　校务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 011</h1>
+  <p class="ps-meta">类别：未结案　　经手：收发室　　副本</p>
+  <p class="ps-lead">对象：一封没有寄出的信。</p>
+  <p>信封正面空白，无地址、无收件人、无邮票。</p>
+  <p>封口未粘，内页只有一行：「你知道自己住哪。」</p>
+  <p>背面有一枚淡淡的圆印，是杯底留下的水痕。</p>
+  <p class="ps-note">附注：此信在收发室滞留九年，退件流程走了三次，每次都退回到同一个格子。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　收发室</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 012</h1>
+  <p class="ps-meta">类别：在册　　经手：总务处　　正本</p>
+  <p class="ps-lead">对象：一册失物招领记录。</p>
+  <p>同一样东西被登记了十七次。</p>
+  <p>十七次的描述各不相同：一只手套、一本没有封面的书、半截钥匙、一串湿的头发、一个空的位置。</p>
+  <p>每一件都无人认领，每一件都在年末清点里「已处理」。</p>
+  <p class="ps-note">附注：十七次的登记时间全部是午后两点十七分。<br>管失物招领的老校工另有一册私簿，记的不是失物，是「来认领、却没认出来」的人。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　总务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
   <h1>编号 013</h1>
   <p class="ps-meta">类别：存疑　　经手：图书馆　　副本</p>
   <p class="ps-lead">对象：一本没有书名的书。</p>
@@ -664,6 +940,66 @@
   <p>抽出来翻过的人说里面是空的。但它比同厚度的空白册子重三百二十克。</p>
   <p class="ps-note">馆长批注：「不要按架位找它。按那串数字找。」<br>（那串数字与 007 的落款日期一致。）</p>
   <p class="ps-sign">归档人：<span class="ps-square">■■■■■■</span></p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 014</h1>
+  <p class="ps-meta">类别：残损　　经手：教务处　　正本</p>
+  <p class="ps-lead">对象：一份处分决定。</p>
+  <p>姓名、学号、事由三栏均已涂黑，墨迹浓稠，纸背透出十七个字的位置。</p>
+  <p>处分结果一栏未涂：「留校察看，至毕业。」</p>
+  <p>决定书右下角有一行小字，笔迹与正文不同：「……已足够。」</p>
+  <p class="ps-note">附注：纸背透字与正面涂黑处不符——背面比正面多出四个字。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　教务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 015</h1>
+  <p class="ps-meta">类别：在册　　经手：艺术院　　副本</p>
+  <p class="ps-lead">对象：一张获奖名单。</p>
+  <p>首奖一名，二奖两名，三奖五名，姓名各异，字迹工整。</p>
+  <p>第五名之后，所有姓名都写成同一个人。</p>
+  <p>名单共列四十一人，其中三十八人同名。</p>
+  <p class="ps-note">附注：该届毕业生实为四十一人。第三十八个同名者并无学籍。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　艺术院</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 016</h1>
+  <p class="ps-meta">类别：未结案　　经手：教务处　　副本</p>
+  <p class="ps-lead">对象：一份退学申请。</p>
+  <p>表格填得完整，姓名一栏按着一枚指印，未写字。</p>
+  <p>退学理由只有一句：「这里不是我要来的那个学院。」</p>
+  <p>经办人签字、日期、编号俱全，接收章清晰。</p>
+  <p class="ps-note">附注：本学年无退学记录。申请书上按印的指，与编号 002 退件上残留的指印大小相同。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　教务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 017</h1>
+  <p class="ps-meta">类别：在册　　经手：学生处　　正本</p>
+  <p class="ps-lead">对象：一份社团登记。</p>
+  <p>社名「灯下读书会」，登记人数零，指导教师一栏空白。</p>
+  <p>活动记录每周一次，从建校第三年起，未曾中断。</p>
+  <p>每次活动记录的地点不同，人数一栏统一写「满」。</p>
+  <p class="ps-note">附注：该社团从未申请过场地，场地记录里也从未出现过它。<br>它的书单每期一张，从无重样，唯有一本书被列过两次。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　学生处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 018</h1>
+  <p class="ps-meta">类别：存疑　　经手：体育处　　正本</p>
+  <p class="ps-lead">对象：一份运动会成绩单。</p>
+  <p>长跑项目成绩表，第七名之后墨色渐淡。</p>
+  <p>第一名的成绩写着 0 秒，名次列无并列、无注记。</p>
+  <p>第二名至第六名的时间依次递增，与第一名相差 41 秒。</p>
+  <p class="ps-note">附注：当届终点裁判两人，一人在册，一人不在编制表内。<br>当届奖牌比项目数少一枚，颁奖时名册上有人替领。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　体育处</p>
 </article>
 
 <article class="ps-page">
@@ -680,7 +1016,67 @@
 
 <article class="ps-page">
   <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
-  <h1>编号 026</h1>
+  <h1>编号 020</h1>
+  <p class="ps-meta">类别：在册　　经手：教务处　　正本</p>
+  <p class="ps-lead">对象：一份毕业名册。</p>
+  <p>名册共三百一十二人，装订整齐，页边盖骑缝章。</p>
+  <p>与入学名册对照，多出三人。</p>
+  <p>多出的三位，学籍、成绩、宿舍、借阅均无记录；名册页末注有小字：「多出的三位不列入统计。」</p>
+  <p class="ps-note">附注：此注为印刷体，其余各项均手写。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　教务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 021</h1>
+  <p class="ps-meta">类别：在册　　经手：教务处　　正本</p>
+  <p class="ps-lead">对象：一份教师名录。</p>
+  <p>在册教师九十七人，姓名、学院、职级、任教年限俱全。</p>
+  <p>其中一人的任教科目每年更换，从未重复，也从未与其学院对应。</p>
+  <p>履历栏空白，只有一行印好的小字：「详见前页。」</p>
+  <p class="ps-note">附注：名录无前页。此人为第九十七位，之后另有一页，页数为九十八。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　教务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 022</h1>
+  <p class="ps-meta">类别：存疑　　经手：教务处　　副本</p>
+  <p class="ps-lead">对象：一张教室排课表。</p>
+  <p>三层东侧第二间，四个时段的课同时进行，四门课皆在册。</p>
+  <p>四位教师互不相识，问询记录一致：「教室里只有我。」</p>
+  <p>学生到课记录四门课相加，人数恰好等于该教室座位数。</p>
+  <p class="ps-note">附注：该教室实测座位三十六。四门课到课人数分别是九、九、九、九。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　教务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 023</h1>
+  <p class="ps-meta">类别：在册　　经手：总务处　　正本</p>
+  <p class="ps-lead">对象：一名校工的任职登记。</p>
+  <p>姓名可辨，入职日期为建校第十一年，工号 0007。</p>
+  <p>四十年间无请假、无迟到、无调岗记录。</p>
+  <p>每五年重拍一次工牌照，四十年共八张，面容几乎不变。</p>
+  <p class="ps-note">附注：第八张照片背面有铅笔字：「这张别用了。」字迹与该工签名一致。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　总务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 024</h1>
+  <p class="ps-meta">类别：在册　　经手：总务处　　正本</p>
+  <p class="ps-lead">对象：一叠墙面维修单。</p>
+  <p>同一面墙，四十三年，四十三张单。</p>
+  <p>每张的事由相同：「墙面渗水」。每张的处理意见相同：「已修补。」</p>
+  <p>四十三张单上的渗水位置，用坐标记的，一次比一次低。</p>
+  <p class="ps-note">附注：该墙现高四米二。第一张单记的位置在离地三米九。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　总务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 025</h1>
   <p class="ps-meta">类别：在册　　经手：学院 · 礼制处　　正本</p>
   <p class="ps-lead">对象：一名不肯离岗的守墓人。</p>
   <p>依斯泰普 · 艾伦，亡灵，生前为人类。约三百年前「第二次教会冲突」中的死者，被学院以守墓契留在墓园。</p>
@@ -688,6 +1084,67 @@
   <p>名册上他的名字被涂掉过一次，又被写回来。两次笔迹不同，都不是他自己的。</p>
   <p class="ps-note">本人原话：「回来的人不算缺勤。」</p>
   <p class="ps-sign">归档人：<span class="ps-square">■■■■</span></p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 026</h1>
+  <p class="ps-meta">类别：在册　　经手：总务处　　正本</p>
+  <p class="ps-lead">对象：一册灯油账。</p>
+  <p>七盏灯，每月定量，七年无差。</p>
+  <p>第八行有量、有名、有签收，唯独没有灯。</p>
+  <p>某月七盏灯的用量同时减半，第八行的量照旧。</p>
+  <p class="ps-note">附注：该月全院夜间照明记录无异常。第八行的签收笔迹与第 0007 号校工一致。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　总务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 027</h1>
+  <p class="ps-meta">类别：机密　　经手：校务处　　正本</p>
+  <p class="ps-lead">对象：一册夜巡记录。</p>
+  <p>每晚巡查七个点位，逐点勾注，一年三百六十五册。</p>
+  <p>第一点至第六点均有时间与状况，第七点固定写「无需巡查」。</p>
+  <p>四十年间，第七点从未被巡查，也从未被从路线里删去。</p>
+  <p class="ps-note">附注：巡夜路线图只标了六个点。第七点的位置在图上是一块留白，形状方正，边长四步半。</p>
+  <p class="ps-note">这一处点位在另一册里被写作「第七夜」。两处是否同一处，无从比对。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　校务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 028</h1>
+  <p class="ps-meta">类别：在册　　经手：礼制处　　正本</p>
+  <p class="ps-lead">对象：一盏灯的移交清单。</p>
+  <p>灯一盏，铜座，玻璃罩，高一尺二寸，重四斤三两。</p>
+  <p>移交事由：「例行更换」。移交双方签字俱全。</p>
+  <p>备注栏：「灯身原有刻字，已磨平。」</p>
+  <p class="ps-note">附注：此灯现置于中央教学区门厅。磨平处仍可摸到笔画起伏，按走向约有七字。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　礼制处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 029</h1>
+  <p class="ps-meta">类别：在册　　经手：校务处　　副本</p>
+  <p class="ps-lead">对象：一册学院地图修订稿。</p>
+  <p>自建校起每十二年修订一次，共修订四百余次。</p>
+  <p>每次修订，图上都比上一版少一处建筑。</p>
+  <p>少掉的建筑，在上一版的图例里有条目，在这一版里连条目一并消失。</p>
+  <p class="ps-note">附注：现存最早一版地图上，建筑数为二百一十七。现版为九十四。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　校务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 030</h1>
+  <p class="ps-meta">类别：在册　　经手：印刷所　　正本</p>
+  <p class="ps-lead">对象：一版《学院章程》的印制记录。</p>
+  <p>同一版，印了七次，每次五百册。</p>
+  <p>前六次的校样字数一致，第七次少了四十二字。</p>
+  <p>少掉的是「总则」第三条：关于院长任期的那一条。</p>
+  <p class="ps-note">附注：第七次印本现存十一册，均无缺页、无裁切痕迹。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　印刷所</p>
 </article>
 
 <article class="ps-page">
@@ -701,6 +1158,712 @@
   <p>本子翻到那一夜，纸是新的。</p>
   <p class="ps-note">值班本这一册共用了十二年。<br>唯 007 那一夜的纸，比其他所有页都白。</p>
   <p class="ps-sign">归档人：<span class="ps-square">■■■■■</span></p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 032</h1>
+  <p class="ps-meta">类别：在册　　经手：档案室　　正本</p>
+  <p class="ps-lead">对象：一份档案的出借记录。</p>
+  <p>档案编号 A-0001，出借次数：零。</p>
+  <p>出借卡却写着「已还」，日期栏空白，经办人一栏只有一枚指印。</p>
+  <p>卡片背面有六道浅痕，等距排列，像是指甲刮的。</p>
+  <p class="ps-note">附注：A-0001 对应的是本档案室自身的建室文书。<br>卷内另附一小束纸边，未编目，最宽处一寸二分。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　档案室</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 033</h1>
+  <p class="ps-meta">类别：在册　　经手：礼制处　　正本</p>
+  <p class="ps-lead">对象：校章使用登记簿。</p>
+  <p>簿子很厚，用了四十年，只写满一页。</p>
+  <p>唯一一条记录：「用印一次，盖于建校第一日之第一份文件。」</p>
+  <p>这一页之后的纸，全是空白，边缘没有翻动过的折痕。</p>
+  <p class="ps-note">附注：校章现存礼制处，盒内衬布有一处圆形凹陷，与章面吻合。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　礼制处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 034</h1>
+  <p class="ps-meta">类别：残损　　经手：总务处　　副本</p>
+  <p class="ps-lead">对象：一册纸张领用单。</p>
+  <p>某年领用纸一万一千张，是往年的七倍。</p>
+  <p>同期印刷记录为零，无考试、无通告、无章程付印。</p>
+  <p>领用单最末一行被水浸过，字迹晕开，只剩一个「备」字的骨架。</p>
+  <p class="ps-note">附注：该年末盘库，库存与领用量相符。多出的纸，用掉了。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　总务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 035</h1>
+  <p class="ps-meta">类别：在册　　经手：总务处　　正本</p>
+  <p class="ps-lead">对象：一册墨水领用单。</p>
+  <p>墨水用量常年恒定，每月四瓶，不多不少。</p>
+  <p>某月起用量为零，连续十一个月。</p>
+  <p>同期归档文件一千二百余份，字迹墨色与其他年份无差。</p>
+  <p class="ps-note">附注：墨水由礼制处直拨，不经总务处。总务处只记数，不问去处。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　总务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 036</h1>
+  <p class="ps-meta">类别：残损　　经手：档案室　　副本</p>
+  <p class="ps-lead">对象：一张合影。</p>
+  <p>届别可辨，人数三十一，后排站，前排坐。</p>
+  <p>照片右下角受潮，边缘起泡，最右侧一人的半个身子因此模糊。</p>
+  <p>同届另有六张合影，同一位置的人，每张站的地方都不同。</p>
+  <p class="ps-note">附注：六张合影里，此人始终在最边上，且始终只有半个身子。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　档案室</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 037</h1>
+  <p class="ps-meta">类别：在册　　经手：礼制处　　正本</p>
+  <p class="ps-lead">对象：城东那盏没人点过的灯。</p>
+  <p>城里的灯，一盏一个人。点灯的人走的那天，灯会自己暗下去；所以守夜的人只看灯，不看名册。</p>
+  <p>城东街口有第七盏。没有登记，没有对应的名字。它每天亮着，没有人点过。</p>
+  <p>巡查记录从第三纪元记到今天，这一盏每天都是「亮」。</p>
+  <p>有一年雨季，两个学生说看见灯下站着一个人，撑伞，背对着街。走过去的时候，灯下只有灯。</p>
+  <p class="ps-note">附注：编号 001 的登记表照片里，背景街角有一盏灯是亮的。<br>那张照片拍的是室内。<br>守夜人给这盏灯起过名字，写在一张不归档的纸条上。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　抄送：守夜人</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 038</h1>
+  <p class="ps-meta">类别：残损　　经手：档案室　　正本</p>
+  <p class="ps-lead">对象：一卷底片。</p>
+  <p>三十六张，编号连贯，冲洗出三十五张。</p>
+  <p>缺的是第十七号。片基上有剪口，剪得整齐。</p>
+  <p>留下的三十五张里，有六张的取景框内多出一条影子，位置固定。</p>
+  <p class="ps-note">附注：剪口处的片基略厚，像是两层压在一起过。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　档案室</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 039</h1>
+  <p class="ps-meta">类别：存疑　　经手：档案室　　副本</p>
+  <p class="ps-lead">对象：一盘录音带。</p>
+  <p>标签写「夜间观察 · 第一课」，无日期，无授课人。</p>
+  <p>前四分钟是翻纸声与远处的钟声。</p>
+  <p>四分十一秒起，同一句「请坐」重复了九次，间隔越来越短，第九次之后是长久的空白。</p>
+  <p class="ps-note">附注：磁带全长六十分钟。空白部分若按需转录，约需十一分钟。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　档案室</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 040</h1>
+  <p class="ps-meta">类别：机密　　经手：教务处　　正本</p>
+  <p class="ps-lead">对象：一段终端输出。</p>
+  <p>打印纸连续，行宽八十，无页眉，无编号。</p>
+  <p>通篇是不可读的字符，偶有短横与竖线，像是被反复覆盖的旧字。</p>
+  <p>整段只有一行可读：`DOOR: NOT CLOSED`。</p>
+  <p class="ps-note">附注：该终端在册编号 TER-M-03。此机现存，未通电。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　教务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 041</h1>
+  <p class="ps-meta">类别：机密　　经手：校务处　　正本</p>
+  <p class="ps-lead">对象：一册门禁记录。</p>
+  <p>中央教学区北侧有一扇门，编号 D-7。</p>
+  <p>四十年间每日一条记录，内容全部相同：「已确认关闭。」</p>
+  <p>记录里没有一条开启。门锁芯的磨损程度却是全院最重的一把。</p>
+  <p class="ps-note">附注：编号 040 的终端输出只有一行 `DOOR: NOT CLOSED`。该终端登记的房间，正对 D-7。<br>此门在夜间巡查簿上的临时编号为 L-7。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　校务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 042</h1>
+  <p class="ps-meta">类别：在册　　经手：总务处　　正本</p>
+  <p class="ps-lead">对象：一册钥匙签收簿。</p>
+  <p>钥匙编号 K-0001 至 K-0113，逐把签收，各一把。</p>
+  <p>其中 K-0057 不在门锁对照表内——全院无一扇门配此号。</p>
+  <p>此号每十年被签收一次，签收人姓名每次不同，笔迹每次相同。</p>
+  <p class="ps-note">附注：K-0057 现存，铜质，齿纹为七年一换的旧制。齿口无磨损。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　总务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 043</h1>
+  <p class="ps-meta">类别：存疑　　经手：教务处　　副本</p>
+  <p class="ps-lead">对象：课程表上的第八位教师。</p>
+  <p>本学期课程表列七位教师：九大学院各一，另两位兼课。选课系统里是八位。</p>
+  <p>第八位没有照片，没有邮箱，办公室一栏写「随课」。</p>
+  <p>开了一门课，叫「夜间观察」。每周一次，地点一栏写着「跟随」。</p>
+  <p>上过这门课的学生一共十一个。问他们讲了什么，十一个人说的都不一样；问讲得好不好，十一个人都说好。</p>
+  <p class="ps-note">附注：成绩单上这门课记「通过」。评分栏是空的。<br>学籍系统里没有这门课的学分，也没有这门课的删除记录。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■■</span>　　复核：教务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 044</h1>
+  <p class="ps-meta">类别：存疑　　经手：校务处　　副本</p>
+  <p class="ps-lead">对象：一段监控日志。</p>
+  <p>三层走廊摄像头，每日二十四段，每段一小时，标注「正常」。</p>
+  <p>某年冬，连续七夜，第三段至第五段的日志只有时间戳，无画面记录。</p>
+  <p>这七夜的时段，夜间观察课正在上课。</p>
+  <p class="ps-note">附注：其余摄像头同期正常。三层走廊那一台，镜头朝下，对着地面。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　校务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 045</h1>
+  <p class="ps-meta">类别：残损　　经手：总务处　　正本</p>
+  <p class="ps-lead">对象：一册电梯运行记录。</p>
+  <p>电梯三层，按钮三枚，运行记录逐日勾注。</p>
+  <p>某页起，记录多出一栏，编号「4」，栏内写「未停」。</p>
+  <p>这一栏持续填了十一年，字迹与其余各栏同一人。</p>
+  <p class="ps-note">附注：该栏所在页的右下角被撕去，撕口整齐。残余部分的纸背，有铅笔画的楼层剖面，四层，方正，边长四步半。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　总务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 046</h1>
+  <p class="ps-meta">类别：机密　　经手：总务处　　正本</p>
+  <p class="ps-lead">对象：一份地下室移交清单。</p>
+  <p>清单列物品十二项：木箱六、铁柜二、灯座一、长桌一、椅二。</p>
+  <p>实点十三项。多出的一项，编号为空，描述栏写「原位」。</p>
+  <p>移交双方均签字确认「数目相符」。</p>
+  <p class="ps-note">附注：清单第 13 行的墨色比前 12 行新。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　总务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 047</h1>
+  <p class="ps-meta">类别：存疑　　经手：礼制处　　副本</p>
+  <p class="ps-lead">对象：一面镜子的更换记录。</p>
+  <p>门厅立镜，高六尺，共更换十七次。</p>
+  <p>十七次的事由，一律写「照不清」。</p>
+  <p>每次换下的旧镜，处置栏写「已碎」，碎片入档，编号连续。</p>
+  <p class="ps-note">附注：档案室现存碎片十七袋，重量合计比十七面镜子应有的重量少两斤四两。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　礼制处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 048</h1>
+  <p class="ps-meta">类别：在册　　经手：总务处　　正本</p>
+  <p class="ps-lead">对象：一扇门的门牌更换记录。</p>
+  <p>同一扇门，四十年换七次牌。号码依次为：3-11、3-11、4-02、4-02、5-01、5-01、7-03。</p>
+  <p>每次更换事由相同：「更新编号」。</p>
+  <p>门的实物从未移动，铰链磨损痕迹始终在同一位置。</p>
+  <p class="ps-note">附注：全院门牌对照表现存四版，七次更换中有三次无对应记录。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　总务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 049</h1>
+  <p class="ps-meta">类别：机密　　经手：艺术院　　正本</p>
+  <p class="ps-lead">对象：四楼画廊里多出来的那一幅。</p>
+  <p>四楼画廊挂七幅画。艺术院说这七幅是建院时就在的，画的是什么，历任院长各有说法。</p>
+  <p>每天闭馆前清点。数到第七幅之后再数一遍，会数出第八幅。</p>
+  <p>第八幅画的是正在数画的人。</p>
+  <p>第二天再看，画里的人换了姿势。</p>
+  <p class="ps-note">附注：把第八幅翻过来，背板内侧有一行铅笔字——</p>
+  <p class="ps-verso">（背面有一行铅笔字）</p>
+  <p class="ps-swap">别数了。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■■■</span>　　备注：本条已停止复核</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 050</h1>
+  <p class="ps-meta">类别：在册　　经手：艺术院　　正本</p>
+  <p class="ps-lead">对象：一幅画的修复记录。</p>
+  <p>画题《七人》，四十年间修复五次。</p>
+  <p>第一次修复记「补色」；第三次记「补色，另补一人」；第五次记「补一人，未着色」。</p>
+  <p>每次修复后的清点，画中人数依次为 7、7、8、8、9。</p>
+  <p class="ps-note">附注：此画现存中央教学区四楼画廊。修复记录无第六次。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　艺术院</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 051</h1>
+  <p class="ps-meta">类别：在册　　经手：艺术院　　副本</p>
+  <p class="ps-lead">对象：一具七弦琴的调音记录。</p>
+  <p>七弦，每月调音一次，张力、音高、调音人俱全。</p>
+  <p>记录表却印了八行。第八行写着弦号「八」，每月有音高，每月有签名。</p>
+  <p>琴上只有七根弦，七枚轸。</p>
+  <p class="ps-note">附注：第八行的音高与第一行完全相同，四十年来未变。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　艺术院</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 052</h1>
+  <p class="ps-meta">类别：在册　　经手：艺术院　　正本</p>
+  <p class="ps-lead">对象：一座戏台的演出记录。</p>
+  <p>戏台在册座位数为零。</p>
+  <p>演出记录每周一场，场场记「满座」。</p>
+  <p>票务、检票、散场清场记录俱全，票根按场次装订，每场三十六张。</p>
+  <p class="ps-note">附注：戏台实测可容三十六人。座位数为零，是建台时的登记值。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　艺术院</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 053</h1>
+  <p class="ps-meta">类别：在册　　经手：校务处　　正本</p>
+  <p class="ps-lead">对象：一口钟的换绳记录。</p>
+  <p>钟楼大钟，绳索每三年一换，共换十三次。</p>
+  <p>十三次的事由相同：「绳断」。</p>
+  <p>断口位置每次相同，离钟锤三尺一寸。</p>
+  <p class="ps-note">附注：换下的断绳全部存档，十三段长度一致。钟锤重四十七斤。<br>第十三段被一位老校工要走了一截，说是「压箱底」。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　校务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 054</h1>
+  <p class="ps-meta">类别：在册　　经手：礼制处　　正本</p>
+  <p class="ps-lead">对象：一片墓地的墓位登记。</p>
+  <p>墓位二百一十六，立碑一百九十七。</p>
+  <p>空着的十九个墓位里，七个有名字、有生年、无卒年。</p>
+  <p>这七个名字，在学籍、教职、校工名册里各出现过一次。</p>
+  <p class="ps-note">附注：七个名字的登记日期，各隔六年。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　礼制处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 055</h1>
+  <p class="ps-meta">类别：机密　　经手：礼制处　　存世唯一</p>
+  <p class="ps-lead">对象：最初的校章。</p>
+  <p>校章初稿共七版，皆为九芒环中一字。前六版刻「学」。第七版改刻「泛」，定稿。</p>
+  <p>刻工留有一纸说明：第七版下刀时，铜料在刀下会自己走。至第七刃，事毕，未曾伤手。</p>
+  <p>七版原稿均存于礼制处。第七版背面另有一行小字，非刻工笔迹——</p>
+  <p class="ps-verso">（背面刻着一行小字）</p>
+  <p class="ps-swap">此章只盖一次。</p>
+  <p>印章使用记录：全册一条。建校第一日，第一份文件。</p>
+  <p class="ps-note">附属说明：那份文件现在是空的。<br>纸上有印，墨迹已无。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■■</span>　　复核：礼制处 · 三次</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 056</h1>
+  <p class="ps-meta">类别：在册　　经手：礼制处　　正本</p>
+  <p class="ps-lead">对象：一份出生登记。</p>
+  <p>婴儿一名，出生日期、地点、体重俱全。</p>
+  <p>双亲两栏，一栏有名有姓，另一栏写「已归档」。</p>
+  <p>接生者签名处按着一枚指印，无姓名。</p>
+  <p class="ps-note">附注：「已归档」是本处的写法，意思是此人另有一份档案，编号不在此册。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　礼制处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 057</h1>
+  <p class="ps-meta">类别：残损　　经手：礼制处　　正本</p>
+  <p class="ps-lead">对象：一册死亡登记（缺页）。</p>
+  <p>册子按编号连续装订，此处两页之间只剩装订线的六个针孔。</p>
+  <p>前一条编号 214，后一条编号 217。缺的是 215、216 两条。</p>
+  <p>撕口处纸纤维朝内侧倒，是从装订处整页抽走的。</p>
+  <p class="ps-note">附注：本册另有两处缺页，均在编号 200 之前。缺损处的纸色比周围深。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　礼制处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 058</h1>
+  <p class="ps-meta">类别：未结案　　经手：校务处　　副本</p>
+  <p class="ps-lead">对象：一册失踪人口登记。</p>
+  <p>四十年间登记失踪二十七人，年龄、性别、入学年份各异。</p>
+  <p>失踪地点一栏，二十七条全部写着同一处：「第七点」。</p>
+  <p>最后一条的经办人签名，与编号 016 退学申请的一致。</p>
+  <p class="ps-note">附注：第七点的位置，见编号 027 夜巡记录。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　校务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 059</h1>
+  <p class="ps-meta">类别：残损　　经手：收发室　　副本</p>
+  <p class="ps-lead">对象：一张寻人启事。</p>
+  <p>纸张发黄，四角钉孔，曾在公告栏张贴。</p>
+  <p>照片处被整块撕去，只余方框与背面的胶痕。</p>
+  <p>特征描述三行：中等身量、左眉有一道旧痕、惯穿深色长衣，说话前先看灯。</p>
+  <p class="ps-note">附注：三行描述与编号 067 誓册第三十八页的落款者特征相符。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　收发室</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 060</h1>
+  <p class="ps-meta">类别：在册　　经手：档案室　　正本</p>
+  <p class="ps-lead">对象：一件物品的归还记录。</p>
+  <p>物品名「铜牌」，借出人、借出日期、经办人俱全。</p>
+  <p>归还日期比借出日期早十一天。</p>
+  <p>归还人签名处，写的是借出人的名字，笔迹不同。</p>
+  <p class="ps-note">附注：铜牌现存，正面刻七字，无漆，字口内嵌有陈年灰尘。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　档案室</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 061</h1>
+  <p class="ps-meta">类别：机密　　经手：校务处　　正本</p>
+  <p class="ps-lead">对象：建校第一次会议的手写记录。</p>
+  <p>与会七人，地点为东北塔楼顶层。自入夜起，至天亮止。</p>
+  <p>议题三条：学院叫什么、招哪一种学生、门开在哪里。</p>
+  <p>三条皆以「六票通过，一票弃权」结束。</p>
+  <p>记录末页只有一句：「弃权者未署名。散会时座位是空的。」</p>
+  <p class="ps-note">附注：会议记录用纸与编号 031 值班本中「第七夜」那一页同为一种纸。<br>纸角有水痕。无水渍，无霉。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　校务处封存</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 062</h1>
+  <p class="ps-meta">类别：在册　　经手：图书馆　　正本</p>
+  <p class="ps-lead">对象：一张书目卡片。</p>
+  <p>卡片按旧制填写：著者、书名、版次、册数、索书号。</p>
+  <p>书名一栏写着「见卡片」，著者一栏写「同上」。</p>
+  <p>索书号对应的书架，第三层空着一段，长度正好一本书。</p>
+  <p class="ps-note">附注：卡片背面印有借阅章三十七枚，最早一枚为建校第十九年的。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　图书馆</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 063</h1>
+  <p class="ps-meta">类别：机密　　经手：教务处　　副本</p>
+  <p class="ps-lead">对象：一份名单。</p>
+  <p>表头写「本学年在册人数：1000」。</p>
+  <p>正文逐行编号，从 001 到 1001。</p>
+  <p>第 1001 行的姓名栏为空，入学年份写「建校第一日」，宿舍一栏写「本院」。</p>
+  <p class="ps-note">附注：此名单与编号 020 毕业名册对不上——后者比前者少三人。<br>第 1001 行那两栏的笔迹，与编号 078 户籍的经办笔迹一致。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　教务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 064</h1>
+  <p class="ps-meta">类别：在册　　经手：校务处　　正本</p>
+  <p class="ps-lead">对象：一份院内人口统计。</p>
+  <p>按例每十二年统计一次，逐项列明：学生、教职、校工、家属、共计。</p>
+  <p>两次相临的统计，各项数字全部相同，仅「共计」一栏多一人。</p>
+  <p>该年无出生、无入学、无调入、无外来人口登记。</p>
+  <p class="ps-note">附注：多出的一人无分项可归。此栏之后的统计表，增至「共计 +1」两栏。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　校务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 065</h1>
+  <p class="ps-meta">类别：在册　　经手：校务处　　副本</p>
+  <p class="ps-lead">对象：一册天气记录。</p>
+  <p>逐日记录，晴、阴、雨、雪、雾五种，一年三百六十五格。</p>
+  <p>某年全年三百六十五格，填的都是「雾」。</p>
+  <p>同年的作物收成、晾晒、室外课、运动会记录，全部正常。</p>
+  <p class="ps-note">附注：该年雾的记录里，有一次写「雾，可辨十步内人影」。其余各次无备注。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　校务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 066</h1>
+  <p class="ps-meta">类别：在册　　经手：校务处　　正本</p>
+  <p class="ps-lead">对象：一张潮汐表。</p>
+  <p>按月列潮，涨、落、时、高，格式与其他港口的潮汐表一致。</p>
+  <p>城中无海。最近的潮水在四百里的洋面。</p>
+  <p>表上的涨落时间与四百里外那处港口完全吻合，四十年无一日之差。</p>
+  <p class="ps-note">附注：编制此表的人，署名「水文处」。本院编制表无此部门。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　校务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 067</h1>
+  <p class="ps-meta">类别：在册　　经手：礼制处　　正本</p>
+  <p class="ps-lead">对象：历任校长的就职誓词。</p>
+  <p>誓词全文只有一句。每位校长就职当日，于礼制处念诵一遍，随后在誓册上签名。</p>
+  <p class="ps-lead">「我替所有还没回来的人，看着这盏灯。」</p>
+  <p>誓册共三十七页。三十七任校长，签名俱全。</p>
+  <p>第三十八页已经印好誓词，签名栏空着。纸张比册中其余各页都新。</p>
+  <p class="ps-note">附注：第三十八页的页码是印刷体，其余各页页码均手写。<br>本册不得外借，不得影印。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■■■</span>　　礼制处 · 现任代管</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 068</h1>
+  <p class="ps-meta">类别：未结案　　经手：收发室　　副本</p>
+  <p class="ps-lead">对象：一批退回的信。</p>
+  <p>共四十一封，退件章齐全，退件理由各异：查无此人、地址不详、拒收。</p>
+  <p>四十一封的寄件人是同一个。</p>
+  <p>收件人地址四十一处不同，分属九个学院、三个纪元。</p>
+  <p class="ps-note">附注：四十一封信均由本院寄出，寄出日期跨四十年。寄件人姓名栏写「本院」。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　收发室</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 069</h1>
+  <p class="ps-meta">类别：在册　　经手：校务处　　副本</p>
+  <p class="ps-lead">对象：一份投诉。</p>
+  <p>投诉对象一栏写着「第七点」。</p>
+  <p>投诉内容：「夜间有人在那里站着，一站一整夜，妨碍通行。」</p>
+  <p>处理结果：「已确认关闭。」</p>
+  <p class="ps-note">附注：经办人签名与编号 041 门禁记录的当值人一致。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　校务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 070</h1>
+  <p class="ps-meta">类别：在册　　经手：校务处　　正本</p>
+  <p class="ps-lead">对象：一册建议箱开箱记录。</p>
+  <p>每季开箱一次，四十年一百六十次，逐次登记件数与摘要。</p>
+  <p>所有建议的落款日期，都是建校第一日。</p>
+  <p>建议内容各不相同：加一盏灯、减一门课、把井填了、把门打开。</p>
+  <p class="ps-note">附注：末一条建议只有四字：「把它关上。」无落款。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　校务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 071</h1>
+  <p class="ps-meta">类别：在册　　经手：总务处　　正本</p>
+  <p class="ps-lead">对象：一册工资表。</p>
+  <p>逐月造册，姓名、职级、月俸、签收俱全。</p>
+  <p>其中一人名下有九个职级，同月同领九份。</p>
+  <p>九份的签收笔迹各不相同，指印却是同一枚。</p>
+  <p class="ps-note">附注：九个职级在编制表上均为实缺，均无在职记录。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　总务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 072</h1>
+  <p class="ps-meta">类别：在册　　经手：总务处　　副本</p>
+  <p class="ps-lead">对象：一叠课酬单据。</p>
+  <p>夜间观察课无授课教师、无学分、无考核。</p>
+  <p>课酬单据二百一十四份，逐份签收，金额一致。</p>
+  <p>签收栏一律写「灯」字。</p>
+  <p class="ps-note">附注：二百一十四份，与编号 085 所载签批文件数相同。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　总务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 073</h1>
+  <p class="ps-meta">类别：在册　　经手：礼制处　　正本</p>
+  <p class="ps-lead">对象：历任校长名录（残页汇编）。</p>
+  <p>誓册共三十七页，一页一任。然历任职数实为七十九。缺的四十二任，其页不在册中——不是撕去，是裁去，切口整齐，余下的纸边还能对上。</p>
+  <p>下列三十七人为残存之页。凡注「见前」者，其人与其前任同姓、同样貌、同样笔迹，礼制处不作区分。</p>
+  <table class="ps-table">
+    <thead>
+      <tr><th>页</th><th>任次 · 姓名</th><th>在位</th><th>备注</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>01</td><td>第一任 · 沈晦</td><td>前 5000—前 4937</td><td>立校。定「不进那扇门」</td></tr>
+      <tr><td>02</td><td>第二任 · 陆观澜</td><td>前 4937—前 4811</td><td>分九学院，始录名册</td></tr>
+      <tr><td>03</td><td>第四任 · 白无咎</td><td>前 4811—前 4748</td><td>首开夜间课，课目未载</td></tr>
+      <tr><td>04</td><td>第五任 · 叶栖梧</td><td>前 4748—前 4685</td><td>迁礼制处至东北塔楼</td></tr>
+      <tr><td>05</td><td>第六任 · 灯下客</td><td>前 4685—前 4559</td><td>此页只有一字「灯」，名未录</td></tr>
+      <tr><td>06</td><td>第八任 · 顾南塘</td><td>前 4559—前 4496</td><td>重修正门，门高一丈</td></tr>
+      <tr><td>07</td><td>第九任 · 苏九皋</td><td>前 4496—前 4370</td><td>定考试三级制</td></tr>
+      <tr><td>08</td><td>第十一任 · 樊仲</td><td>前 4370—前 4307</td><td>任内未见任何签批</td></tr>
+      <tr><td>09</td><td>第十二任 · 巫马期</td><td>前 4307—前 4181</td><td>首任半身人校长</td></tr>
+      <tr><td>10</td><td>第十四任 · 江砚</td><td>前 4181—前 4118</td><td>编《章程》初稿七章</td></tr>
+      <tr><td>11</td><td>第十五任 · 谢知白</td><td>前 4118—前 4055</td><td>拒设第八院</td></tr>
+      <tr><td>12</td><td>第十六任 · 沈昶</td><td>前 4055—前 3929</td><td>其后三代皆姓沈</td></tr>
+      <tr class="gap"><td>13</td><td>第十八任 · 沈曦</td><td>前 3929—前 3866</td><td>见前</td></tr>
+      <tr class="gap"><td>14</td><td>第十九任 · 沈曜</td><td>前 3866—前 3740</td><td>见前</td></tr>
+      <tr><td>15</td><td>第二十一任 · 温故</td><td>前 3740—前 3677</td><td>始绘学院地图</td></tr>
+      <tr><td>16</td><td>第二十二任 · 温新</td><td>前 3677—前 3551</td><td>地图至任满未成</td></tr>
+      <tr><td>17</td><td>第二十四任 · 韩烛</td><td>前 3551—前 3488</td><td>第七盏灯首现</td></tr>
+      <tr><td>18</td><td>第二十五任 · 韩燧</td><td>前 3488—前 3362</td><td>与前任无血缘</td></tr>
+      <tr><td>19</td><td>第二十七任 · 石子冈</td><td>前 3362—前 3299</td><td>卒于任，未留遗言</td></tr>
+      <tr><td>20</td><td>第二十八任 · 石子陵</td><td>前 3299—前 3173</td><td>自请续任</td></tr>
+      <tr><td>21</td><td>第三十任 · 崔杼</td><td>前 3173—前 3110</td><td>删校规三条，未记理由</td></tr>
+      <tr><td>22</td><td>第三十一任 · 崔无咎</td><td>前 3110—前 2984</td><td>补回三条，与原文不符</td></tr>
+      <tr><td>23</td><td>第三十三任 · 罗睺</td><td>前 2984—前 2921</td><td>此名不见于其他任何档案</td></tr>
+      <tr><td>24</td><td>第三十四任 · 罗云</td><td>前 2921—前 2795</td><td>疑与前任为同一人</td></tr>
+      <tr><td>25</td><td>第三十六任 · 蒋燮</td><td>前 2795—前 2732</td><td>首见「夜间观察」课程</td></tr>
+      <tr class="gap"><td>26</td><td>第三十七任 · 蒋白</td><td>前 2732—前 2606</td><td>见前</td></tr>
+      <tr><td>27</td><td>第三十九任 · 谷梁</td><td>前 2606—前 2480</td><td>礼制处起火，誓册失七页</td></tr>
+      <tr><td>28</td><td>第四十一任 · 谷梁生</td><td>前 2480—前 2354</td><td>补录失页，字迹与原文不同</td></tr>
+      <tr><td>29</td><td>第四十三任 · 箫南</td><td>前 2354—前 2228</td><td>任内无一名新生入学</td></tr>
+      <tr><td>30</td><td>第四十五任 · 箫北</td><td>前 2228—前 2102</td><td>次年入学三百一十二人</td></tr>
+      <tr><td>31</td><td>第四十七任 · 卫无涯</td><td>前 2102—前 1976</td><td>在位失载，仅存签名</td></tr>
+      <tr class="gap"><td>32</td><td>第四十九任 · 卫长风</td><td>前 1976—前 1787</td><td>见前</td></tr>
+      <tr><td>33</td><td>第五十二任 · 阳明</td><td>前 1787—前 1598</td><td>首任有明确生卒年者</td></tr>
+      <tr><td>34</td><td>第五十五任 · 阳秋</td><td>前 1598—前 1409</td><td>始设档案室</td></tr>
+      <tr><td>35</td><td>第五十八任 · 段圭</td><td>前 1409—前 1157</td><td>档案室扩至三层</td></tr>
+      <tr><td>36</td><td>第六十二任 · 段玉</td><td>前 1157—前 14</td><td>其后四十二任，誓册无页</td></tr>
+      <tr><td>37</td><td>第七十九任 · ——</td><td>前 14—今</td><td>现任。誓册未签，见第三十八页；离任日期一栏原作「第七夜」</td></tr>
+    </tbody>
+  </table>
+  <p class="ps-note">附注：第三十七页即现任，誓册此页未签。<br>被裁的纸边未销毁，存于档案室 A-0001。<br>名录与外事档案、名册之「历任」栏均不可交叉核对——三处数目不同。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■■■</span>　　礼制处 · 现任代管</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 074</h1>
+  <p class="ps-meta">类别：在册　　经手：总务处　　副本</p>
+  <p class="ps-lead">对象：一张税单。</p>
+  <p>本院建校文书中载明「永免赋税」。</p>
+  <p>税单仍按年送达，逐年完税，有收讫章。</p>
+  <p>税额栏年年在变，与在校人数、田产、进项均不相关。</p>
+  <p class="ps-note">附注：完税凭证的存放处，在总务处账上记为「第七点」。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　总务处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 075</h1>
+  <p class="ps-meta">类别：机密　　经手：礼制处　　正本</p>
+  <p class="ps-lead">对象：一份契约。</p>
+  <p>契约三方：立约人、见证人、承受人。</p>
+  <p>立约人与见证人有名有姓，按印俱全。</p>
+  <p>承受人一栏空着，只有一道横线，线端有一个极小的墨点。</p>
+  <p class="ps-note">附注：契约正文第三款：「承受人不在时，本约不失效。」此款为他处所无。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　礼制处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 076</h1>
+  <p class="ps-meta">类别：未结案　　经手：礼制处　　副本</p>
+  <p class="ps-lead">对象：一份违约通知。</p>
+  <p>通知列违约事项三条，均引契约原文。</p>
+  <p>被通知人一栏写着「不适用」。</p>
+  <p>送达回执上，签收人栏是空的，日期栏填了，笔迹与经办人一致。</p>
+  <p class="ps-note">附注：此通知存档两份，内容完全相同，编号一为 076，一为空白。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　礼制处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 077</h1>
+  <p class="ps-meta">类别：机密　　经手：礼制处　　正本</p>
+  <p class="ps-lead">对象：一份遗嘱。</p>
+  <p>立嘱人姓名可辨，签押俱全，见证人两位。</p>
+  <p>受益人一栏只写两个字：「学院」。</p>
+  <p>遗产项下列了七条，前六条为器物，第七条为空行，行末有一个句号。</p>
+  <p class="ps-note">附注：此嘱立于建校第一日。立嘱人即编号 001 的登记人。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　礼制处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 078</h1>
+  <p class="ps-meta">类别：在册　　经手：礼制处　　正本</p>
+  <p class="ps-lead">对象：一份户籍。</p>
+  <p>户主一名，人口一，住址一栏写着「中央教学区，本院」。</p>
+  <p>户主的姓名与出生日期俱全，迁入日期为建校第一日。</p>
+  <p>迁出日期栏空白，其后四十年，各年查验记录皆为「在户」。</p>
+  <p class="ps-note">附注：此户名下无任何产出、无赋税、无服役、无婚育记录。<br>住址一栏所填「本院」，不是一个可居住的地址。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■■</span>　　礼制处 · 户籍科</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 079</h1>
+  <p class="ps-meta">类别：未结案　　经手：行政校长办公室　　副本</p>
+  <p class="ps-lead">对象：一封没有递交的辞呈。</p>
+  <p>第三稿。前两稿留存在同一卷宗内，字迹一稿比一稿轻。</p>
+  <p>第一稿：「恳请准许离任，另择贤能，以全学院之望。」</p>
+  <p>第二稿：「恳请准许离开。」</p>
+  <p class="ps-lead">第三稿：</p>
+  <p class="ps-lead">「恳请。」</p>
+  <p>落款日期写的是明天。签名处按着一枚指印，印泥新，边缘还湿。</p>
+  <p class="ps-note">附注：收发记录一栏填「未递交」。<br>卷宗内第三稿纸背有铅笔小字一行：「门还开着，你不必走。」笔迹与正文不同。<br>本卷宗与编号 073 之第三十七页同属一人。名录该行备注为「现任」，其签名与辞呈落款笔迹一致。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■■■</span>　　行政校长办公室 · 代收</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 080</h1>
+  <p class="ps-meta">类别：在册　　经手：礼制处　　正本</p>
+  <p class="ps-lead">对象：一份死亡证明。</p>
+  <p>死者姓名与编号 016 退学申请的申请人相同。</p>
+  <p>死亡日期在退学申请之后第三年。</p>
+  <p>死因一栏：「已归档。」</p>
+  <p class="ps-note">附注：编号 016 的申请人无学籍、无姓名，只有一枚指印。此证明的签押，是同一枚。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　礼制处</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 081</h1>
+  <p class="ps-meta">类别：未结案　　经手：收发室　　副本</p>
+  <p class="ps-lead">对象：一张寻人回执。</p>
+  <p>回执格式标准：启事编号、张贴日期、撤下日期、撤下原因。</p>
+  <p>撤下原因写「已寻获」。</p>
+  <p>寻获人一栏空白，寻获地点写「第七点」。</p>
+  <p class="ps-note">附注：本处存根联记载，同日张贴的同类启事共七张，仅此一张有回执。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　收发室</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 082</h1>
+  <p class="ps-meta">类别：在册　　经手：档案室　　正本</p>
+  <p class="ps-lead">对象：一份从未借出的档案。</p>
+  <p>档案编号 A-0007，入档四十年，出借次数零。</p>
+  <p>此档案的提要栏写着：「内容见编号 082。」</p>
+  <p>而编号 082 就是它自己。</p>
+  <p class="ps-note">附注：该卷宗内实为空白纸四张，纸边有裁切痕，四张厚度与一张相符。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　档案室</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 083</h1>
+  <p class="ps-meta">类别：残损　　经手：档案室　　正本</p>
+  <p class="ps-lead">对象：一份完全空白的档案。</p>
+  <p>编号、骑缝章、归档日期、经办人俱全。</p>
+  <p>正文六页，全部空白，无一字、无一划。</p>
+  <p>第六页右下有一处极淡的压痕，是笔尖写过又擦去的痕迹，擦得很干净。</p>
+  <p class="ps-note">附注：此档案在总目录中被列为「已录」。总目录第 85 行写着「见本册」。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　档案室</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 084</h1>
+  <p class="ps-meta">类别：在册　　经手：档案室　　正本</p>
+  <p class="ps-lead">对象：档案室总目录。</p>
+  <p>按编号排列，逐条列明类别、经手、页数、状态。</p>
+  <p>第 85 行写：「编号 085，见本册。」</p>
+  <p>第 86 行没有。目录到此为止，纸却还剩两指宽。</p>
+  <p class="ps-note">附注：目录的纸是本院自制，横纹。剩余两指宽的空白处无横纹，是另一种纸。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■</span>　　档案室</p>
+</article>
+
+<article class="ps-page">
+  <p class="ps-org">泛大陆联合学院 · 中央教学区 · 内部归档</p>
+  <h1>编号 085</h1>
+  <p class="ps-meta">类别：存疑　　经手：礼制处　　副本</p>
+  <p class="ps-lead">对象：第六任校长任命书（残）。</p>
+  <p>正文格式与其他各任相同，仅姓名一处空白：</p>
+  <p class="ps-lead">「兹任命　　　　为泛大陆联合学院第六任校长。」</p>
+  <p>姓名栏内无字。栏侧有朱笔小字一行，非正文笔迹：「他自己不肯写，说名字在灯下。」</p>
+  <p>落款处无签名，按有一枚指印。任命日期与第六任就职日期相符。</p>
+  <p>该任在册共二百一十四份签批文件，签名一律只有一字「灯」。其中三份的字迹，与第五任、第七任的签名一致。</p>
+  <p class="ps-note">附注：礼制处曾三次查证此任身份，三次结论互不相同。<br>第一次：无此人，誓册该页系误植。第二次：有此任，但无姓名可录。第三次：未查。<br>同期灯油账第八行的签收人一栏，原写着一个「她」，后被人用同色墨描成了校工的字。</p>
+  <p class="ps-sign">归档人：<span class="ps-square">■■■■</span>　　礼制处 · 查证后封存</p>
 </article>
 </div>
 
@@ -1253,6 +2416,7 @@ window.addEventListener('hashchange', ()=>{
   var go = document.getElementById('vGo');
   var msg = document.getElementById('vMsg');
   var list = document.getElementById('vaultList');
+  var out = document.getElementById('vOut');
   var lb = document.getElementById('lb');
   var lbdoc = document.getElementById('lbdoc');
   var lbcap = document.getElementById('lbcap');
@@ -1272,6 +2436,63 @@ window.addEventListener('hashchange', ()=>{
     setTimeout(function () { lb.focus(); }, 30);
   }
 
+  function buildTools() {
+    var tools = document.getElementById('vTools');
+    var cats  = document.getElementById('vCats');
+    var noIn  = document.getElementById('vNo');
+    var jump  = document.getElementById('vJump');
+    if (!tools || !cats || tools.getAttribute('data-ready') === '1') return;
+    tools.setAttribute('data-ready', '1');
+
+    var order = ['在册', '存疑', '机密', '未结案', '残损'];
+    var counts = {};
+    var all = list.querySelectorAll('.arch');
+    Array.prototype.forEach.call(all, function (b) {
+      var c = b.getAttribute('data-cat') || '';
+      counts[c] = (counts[c] || 0) + 1;
+    });
+
+    var cats0 = [''];
+    Array.prototype.forEach.call(order, function (c) { if (counts[c]) cats0.push(c); });
+    Object.keys(counts).forEach(function (c) { if (c && cats0.indexOf(c) < 0) cats0.push(c); });
+
+    function apply(cat) {
+      Array.prototype.forEach.call(list.querySelectorAll('.arch'), function (b) {
+        b.hidden = !!(cat && b.getAttribute('data-cat') !== cat);
+      });
+      Array.prototype.forEach.call(cats.querySelectorAll('.vf'), function (x) {
+        x.classList.toggle('on', x.getAttribute('data-cat') === cat);
+      });
+      list.setAttribute('data-filter', cat);
+    }
+
+    Array.prototype.forEach.call(cats0, function (c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'vf';
+      b.setAttribute('data-cat', c);
+      b.innerHTML = (c || '全部') + '<em>' + (c ? counts[c] : all.length) + '</em>';
+      b.addEventListener('click', function () { apply(c); });
+      cats.appendChild(b);
+      if (!c) b.classList.add('on');
+    });
+
+    function go() {
+      var v = (noIn.value || '').replace(/[^0-9]/g, '');
+      if (!v) return;
+      var key = ('00' + v).slice(-3);
+      var t = list.querySelector('.arch[data-no="' + key + '"]');
+      if (!t) { if (msg) msg.textContent = '编号 ' + key + ' 不在册。'; noIn.value = ''; return; }
+      apply('');
+      t.click();
+      noIn.value = '';
+    }
+    if (jump) jump.addEventListener('click', go);
+    if (noIn) noIn.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); go(); }
+    });
+  }
+
   function buildList() {
     if (!list || list.getAttribute('data-on') === '1') return;
     var pages = document.querySelectorAll('.print-secret .ps-page');
@@ -1281,10 +2502,17 @@ window.addEventListener('hashchange', ()=>{
       var lead = pg.querySelector('.ps-lead');
       var obj = lead ? lead.textContent.replace(/^\s*对象[：:]\s*/, '').trim() : '';
       var meta = pg.querySelector('.ps-meta');
-      var m = meta ? meta.textContent.replace(/\s+/g, ' ').trim() : '';
+      var segs = meta ? meta.textContent.split(/[\s　]+/).filter(Boolean) : [];
+      var cat = '';
+      if (segs.length && /^类别[：:]/.test(segs[0])) {
+        cat = segs.shift().replace(/^类别[：:]/, '');
+      }
+      var rest = segs.join(' · ');
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'arch';
+      if (cat) b.setAttribute('data-cat', cat);
+      b.setAttribute('data-no', no.replace(/[^0-9]/g, ''));
       var s1 = document.createElement('span');
       s1.className = 'arch-no';
       s1.textContent = no.replace(/^编号/, 'NO.');
@@ -1293,7 +2521,12 @@ window.addEventListener('hashchange', ()=>{
       s2.textContent = obj;
       var s3 = document.createElement('span');
       s3.className = 'arch-meta';
-      s3.textContent = m;
+      if (cat) {
+        var tag = document.createElement('i');
+        tag.textContent = cat;
+        s3.appendChild(tag);
+      }
+      s3.appendChild(document.createTextNode(rest ? ' ' + rest : ''));
       b.appendChild(s1);
       b.appendChild(s2);
       b.appendChild(s3);
@@ -1313,8 +2546,38 @@ window.addEventListener('hashchange', ()=>{
     var sec = document.getElementById('vault');
     if (sec) {
       var head = sec.querySelector('.sec-head span');
-      if (head) head.textContent = '已登录 · 共六份 · 点开读 · Ctrl+P 打印全份';
+      if (head) head.textContent = '已登录 · 共八十五份 · 点开读 · Ctrl+P 打印全份';
     }
+    if (out) out.hidden = false;
+    var tools = document.getElementById('vTools');
+    if (tools) tools.hidden = false;
+    buildTools();
+  }
+
+  function lock() {
+    document.body.classList.remove('vault-open');
+    card.classList.remove('done');
+    try { localStorage.removeItem('fanda.vault'); } catch (e) {}
+    if (list) {
+      list.innerHTML = '';
+      list.setAttribute('data-on', '0');
+    }
+    var sec = document.getElementById('vault');
+    if (sec) {
+      var head = sec.querySelector('.sec-head span');
+      if (head) head.textContent = '限学院账号 · 未登录不可阅';
+    }
+    if (out) out.hidden = true;
+    var tools = document.getElementById('vTools');
+    if (tools) tools.hidden = true;
+    if (list) Array.prototype.forEach.call(list.querySelectorAll('.arch'), function (b) { b.hidden = false; });
+    if (lb && lb.classList.contains('open')) { lb.classList.remove('open'); }
+    msg.textContent = '已登出。下次阅览需要重新登录。';
+    msg.className = 'vault-msg';
+    u.value = '';
+    p.value = '';
+    if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    p.focus({ preventScroll: true });
   }
 
   function fail() {
@@ -1343,6 +2606,7 @@ window.addEventListener('hashchange', ()=>{
   if (remembered) unlock();
 
   go.addEventListener('click', attempt);
+  if (out) out.addEventListener('click', lock);
   [u, p].forEach(function (el) {
     el.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); attempt(); }
