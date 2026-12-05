@@ -189,9 +189,13 @@ footer{
   h1{margin-top:38px}
 }
 </style>
-<link rel="icon" href="../../assets/img/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32.png">
-<link rel="apple-touch-icon" href="../../assets/img/favicon-180.png">
+<meta name="theme-color" content="#050c0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="旅行驿站">
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>@media (hover:none){html{-webkit-tap-highlight-color:transparent}*{-webkit-touch-callout:none}input,textarea,select{-webkit-touch-callout:default;user-select:text;-webkit-user-select:text}}</style>
 </head>
 <body>
 <div class="wrap">
@@ -479,6 +483,15 @@ footer{
     elState.textContent = "接入中";
     elState.classList.remove("live");
 
+    if (/MicroMessenger/i.test(navigator.userAgent)){
+      elFbWhy.textContent = "微信内置浏览器不开放麦克风。点右上角「···」→「在浏览器中打开」，再回来唱。";
+      elFallback.classList.add("on");
+      elStart.disabled = false;
+      elStop.style.display = "none";
+      elState.textContent = "未接入";
+      return;
+    }
+
     if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
       elFbWhy.textContent = window.isSecureContext
         ? "这个浏览器不支持麦克风采集。"
@@ -628,5 +641,6 @@ footer{
   });
 })();
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('../sw.js').catch(function(){})})}</script>
 </body>
 </html>

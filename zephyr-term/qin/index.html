@@ -125,6 +125,20 @@ h1{
 .mode small{opacity:.6;font-family:var(--mono);font-size:9.5px;margin-left:5px;letter-spacing:.12em}
 
 /* 谱面 */
+/* 七弦按钮：给触屏用，点一下弹空弦 */
+.strings{display:flex;gap:5px;margin-top:9px;margin-bottom:12px}
+.strings button{
+  flex:1;padding:11px 0;
+  font-family:var(--serif),serif;font-size:13px;letter-spacing:.1em;
+  color:rgba(200,235,235,.82);
+  background:linear-gradient(180deg,rgba(0,201,194,.07),rgba(0,201,194,.02));
+  border:1px solid rgba(0,201,194,.18);border-radius:3px;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:background .12s,border-color .12s;
+}
+.strings button:hover{background:rgba(0,201,194,.12);border-color:rgba(0,201,194,.3)}
+.strings button:active{background:rgba(0,201,194,.2);border-color:rgba(0,201,194,.5);color:#eaf7f6}
+
 .score-wrap{
   border:1px solid var(--line);border-radius:3px;
   background:linear-gradient(180deg,rgba(242,238,228,.045),rgba(5,12,14,.25));
@@ -243,9 +257,13 @@ h1{
   *{animation:none!important;scroll-behavior:auto!important}
 }
 </style>
-<link rel="icon" href="../../assets/img/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32.png">
-<link rel="apple-touch-icon" href="../../assets/img/favicon-180.png">
+<meta name="theme-color" content="#050c0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="旅行驿站">
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>@media (hover:none){html{-webkit-tap-highlight-color:transparent}*{-webkit-touch-callout:none}input,textarea,select{-webkit-touch-callout:default;user-select:text;-webkit-user-select:text}}</style>
 </head>
 <body>
 <div class="wordmark" aria-hidden="true">琴</div>
@@ -282,6 +300,16 @@ h1{
   <div class="board" id="board">
     <div class="glow"></div>
     <svg id="qin" viewBox="0 0 1000 444" role="img" aria-label="七弦十三徽琴面"></svg>
+  </div>
+
+  <div class="strings" id="strings" role="group" aria-label="七根弦（点一下弹空弦）">
+    <button type="button" data-s="0">一</button>
+    <button type="button" data-s="1">二</button>
+    <button type="button" data-s="2">三</button>
+    <button type="button" data-s="3">四</button>
+    <button type="button" data-s="4">五</button>
+    <button type="button" data-s="5">六</button>
+    <button type="button" data-s="6">七</button>
   </div>
 
   <div class="score-wrap">
@@ -914,6 +942,15 @@ h1{
     if (hmap[k] !== undefined){ fire(0, hmap[k], mode === "fan" ? "fan" : "an"); }
   });
 
+  // 屏幕上那七根弦：点一下弹空弦（触屏主要靠这个）
+  var elStrings = document.getElementById("strings");
+  if (elStrings) elStrings.addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("button[data-s]") : null;
+    if (!b) return;
+    audio();
+    fire(+b.dataset.s, 0, "san");
+  });
+
   // 首次交互解锁音频（不同浏览器策略不同）
   ["pointerdown", "keydown"].forEach(function(ev){
     window.addEventListener(ev, function once(){
@@ -924,5 +961,6 @@ h1{
 })();
 </script>
 <script>try{localStorage.setItem('zephyr.visit.qin','1')}catch(e){}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('../sw.js').catch(function(){})})}</script>
 </body>
 </html>

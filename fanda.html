@@ -227,6 +227,7 @@
   .charter b{font-weight:400;font-size:15px;letter-spacing:.08em}
   .charter span{font-size:11.5px;color:var(--ink-3);letter-spacing:.1em}
   .charter em{font-style:normal;font-family:var(--mono);font-size:10px;color:#7fe3d6;letter-spacing:.2em}
+  a.charter{color:inherit;text-decoration:none}
   /* 灯箱 · 文档 */
   .lb .doc{display:none;width:min(880px,92vw);
     background:#0b0b10;border:1px solid var(--line-2);padding:40px 48px;cursor:default}
@@ -280,8 +281,10 @@
   .vault.bad{animation:vshake .42s}
   @keyframes vshake{0%,100%{transform:none}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
 
+  .vault-acts{margin-left:auto;display:flex;align-items:center;gap:8px}
   .vault-out{
-    margin-left:auto;background:transparent;border:1px solid var(--line-2);
+    display:inline-flex;align-items:center;gap:6px;
+    text-decoration:none;background:transparent;border:1px solid var(--line-2);
     color:var(--ink-3);font:inherit;font-size:10.5px;letter-spacing:.2em;
     padding:5px 13px;border-radius:999px;cursor:pointer;transition:.3s;
   }
@@ -421,6 +424,20 @@
 <link rel="icon" href="assets/img/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AYGY 暗夜古韵">
+<meta property="og:title" content="泛大陆联合学院 · 设定图鉴">
+<meta property="og:description" content="五千年学院，七位贤者，九大职业。泛大陆联合学院的学制、学院、校务与校园地图。">
+<meta property="og:image" content="https://aygysky.github.io/aygy/assets/img/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://aygysky.github.io/aygy/fanda.html">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="泛大陆联合学院 · 设定图鉴">
+<meta name="twitter:description" content="五千年学院，七位贤者，九大职业。泛大陆联合学院的学制、学院、校务与校园地图。">
+<meta name="twitter:image" content="https://aygysky.github.io/aygy/assets/img/og-cover.png">
 </head>
 <body>
 
@@ -756,8 +773,22 @@
   </div>
 </section>
 
+<section class="sec" id="atlas">
+  <div class="sec-head"><h2>阵图图鉴</h2><span>礼制处藏 · 十七张 · 可导出</span></div>
+  <a class="charter" href="fanda-atlas.html">
+    <div>
+      <b>阵图图鉴</b><br>
+      <span>七门 · 五芒 · 六芒 · 七芒 · 神印 · 罗盘 · 纹样</span>
+    </div>
+    <em>进入 →</em>
+  </a>
+</section>
+
   <section class="sec" id="vault">
-  <div class="sec-head"><h2>内部档案</h2><span>限学院账号 · 未登录不可阅</span><button class="vault-out" id="vOut" type="button" hidden>登出</button></div>
+  <div class="sec-head"><h2>内部档案</h2><span>限学院账号 · 未登录不可阅</span><span class="vault-acts">
+      <a class="vault-out" id="vDl" href="assets/pdf/fanda-archive.pdf" download hidden>总册 PDF · 87 页</a>
+      <button class="vault-out" id="vOut" type="button" hidden>登出</button>
+    </span></div>
   <div class="vault" id="vaultCard">
     <p class="vault-hint">以下为中央教学区内部归档，未经登记的阅览会被记在册上。<br>请输入学院账号与口令。</p>
     <div class="vault-form">
@@ -2549,6 +2580,8 @@ window.addEventListener('hashchange', ()=>{
       if (head) head.textContent = '已登录 · 共八十五份 · 点开读 · Ctrl+P 打印全份';
     }
     if (out) out.hidden = false;
+    var dl = document.getElementById('vDl');
+    if (dl) dl.hidden = false;
     var tools = document.getElementById('vTools');
     if (tools) tools.hidden = false;
     buildTools();
@@ -2568,6 +2601,8 @@ window.addEventListener('hashchange', ()=>{
       if (head) head.textContent = '限学院账号 · 未登录不可阅';
     }
     if (out) out.hidden = true;
+    var dl2 = document.getElementById('vDl');
+    if (dl2) dl2.hidden = true;
     var tools = document.getElementById('vTools');
     if (tools) tools.hidden = true;
     if (list) Array.prototype.forEach.call(list.querySelectorAll('.arch'), function (b) { b.hidden = false; });

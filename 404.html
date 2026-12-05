@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>不在册 · 404｜AYGY 暗夜古韵</title>
+<meta name="description" content="这一页不在册。档案室的总目录止于第 85 行，而你要找的是第 86 行。">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/img/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/img/favicon-180.png">
+<style>
+  :root{
+    --bg:#0a0a0e;--ink:#eae7e1;--ink-2:rgba(234,231,225,.72);--ink-3:rgba(234,231,225,.42);
+    --line:rgba(255,255,255,.09);--pink:#e58eb0;--teal:#009e9d;
+    --serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong","SimSun",Georgia,serif;
+    --mono:ui-monospace,"Cascadia Mono",Consolas,"Noto Sans Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink)}
+  body{
+    font-family:var(--serif);min-height:100vh;
+    background:
+      radial-gradient(760px 420px at 22% 12%,rgba(229,142,176,.07),transparent 62%),
+      radial-gradient(720px 460px at 84% 88%,rgba(0,158,157,.07),transparent 62%),
+      var(--bg);
+  }
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:9;opacity:.35;
+    background:repeating-linear-gradient(180deg,rgba(0,0,0,.20) 0 1px,transparent 1px 3px);
+  }
+  .wrap{position:relative;z-index:2;max-width:720px;margin:0 auto;padding:96px 28px 80px}
+  .kicker{
+    font-family:var(--mono);font-size:11px;letter-spacing:.4em;color:var(--ink-3);
+  }
+  h1{
+    font-size:clamp(52px,11vw,96px);font-weight:400;letter-spacing:.1em;
+    margin:24px 0 0;color:#f2efe9;line-height:1;
+  }
+  h1 span{font-size:.28em;letter-spacing:.34em;color:var(--ink-3);margin-left:.6em;vertical-align:middle}
+  .rule{height:1px;background:var(--line);margin:40px 0 32px}
+  p{font-size:15.5px;line-height:2.1;color:var(--ink-2);margin:0 0 16px;letter-spacing:.03em}
+  p.dim{color:var(--ink-3);font-size:13.5px}
+  .no{
+    font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--ink-3);
+    border-left:2px solid rgba(229,142,176,.4);padding-left:14px;margin:34px 0 0;
+    line-height:2;
+  }
+  .back{
+    display:inline-flex;align-items:center;gap:10px;margin:40px 0 0;
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.22em;
+    color:var(--ink-2);text-decoration:none;
+    border:1px solid var(--line);padding:11px 20px;border-radius:2px;transition:.28s;
+  }
+  .back:hover{color:#fff;border-color:rgba(229,142,176,.5);background:rgba(229,142,176,.06)}
+  .back i{font-style:normal;color:var(--pink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">ARCHIVE · NOT FOUND</div>
+  <h1>404<span>不在册</span></h1>
+  <div class="rule"></div>
+
+  <p>这一页不在册。</p>
+  <p>档案室的总目录止于第 85 行，第 86 行没有。你要找的东西，可能在那一行。</p>
+  <p class="dim">也可能它只是被裁去了——切口整齐，纸边还能对上。</p>
+
+  <div class="no">
+    编号 404<br>
+    类别：不存在　　经手：无人　　正本
+  </div>
+
+  <a class="back" href="index.html"><i>←</i> 回目录</a>
+</div>
+</body>
+</html>

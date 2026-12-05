@@ -1,0 +1,5 @@
+# AYGY 暗夜古韵
+User-agent: *
+Allow: /
+
+Sitemap: https://aygysky.github.io/aygy/sitemap.xml

@@ -93,9 +93,13 @@ button.primary:hover{background:#00bcb8}
   button{flex:1 1 44%}
 }
 </style>
-<link rel="icon" href="../../assets/img/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32.png">
-<link rel="apple-touch-icon" href="../../assets/img/favicon-180.png">
+<meta name="theme-color" content="#050c0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="旅行驿站">
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>@media (hover:none){html{-webkit-tap-highlight-color:transparent}*{-webkit-touch-callout:none}input,textarea,select{-webkit-touch-callout:default;user-select:text;-webkit-user-select:text}}</style>
 </head>
 <body>
 <div class="wrap">
@@ -784,7 +788,7 @@ var QR = (function () {
     try {
       var qr = QR.matrix(QR_TEXT, "M");
       var qs = 84;
-      var qx = W - 108 - 84, qy = H - 152 - 84 - 18;
+      var qx = W - 108 - 84, qy = H - 152 - 84 - 40;
       var cell = qs / (qr.size + 8);
       ctx.save();
       ctx.fillStyle = "rgba(245,241,232,.96)";
@@ -802,12 +806,32 @@ var QR = (function () {
   draw();
 
   /* ---------- 存图 ---------- */
+  /* 存图：手机上优先走系统分享（可直接存相册/发微信），不支持再退回下载 */
+  function savePNG(cv, name){
+    function dl(){
+      var a = document.createElement("a");
+      a.href = cv.toDataURL("image/png");
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+    if (!(navigator.canShare && cv.toBlob)){ dl(); return; }
+    cv.toBlob(function (b) {
+      try {
+        var f = new File([b], name, { type: "image/png" });
+        if (navigator.canShare({ files: [f] })){
+          navigator.share({ files: [f] }).catch(dl);
+          return;
+        }
+      } catch (e) {}
+      dl();
+    }, "image/png");
+  }
+
   function save(){
     try{
-      var a = document.createElement("a");
-      a.download = "今日签-" + y + ("0"+mo).slice(-2) + ("0"+dd).slice(-2) + ".png";
-      a.href = cv.toDataURL("image/png");
-      a.click();
+      savePNG(cv, "今日签-" + y + ("0"+mo).slice(-2) + ("0"+dd).slice(-2) + ".png");
     }catch(e){
       alert("这台浏览器不让存图，右键点签纸选「图片另存为」。");
     }
@@ -881,5 +905,6 @@ var QR = (function () {
   });
 })();
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('../sw.js').catch(function(){})})}</script>
 </body>
 </html>

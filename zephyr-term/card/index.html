@@ -41,9 +41,13 @@ button.primary:hover{background:#00bcb8}
   font-family:var(--mono);font-size:11px;color:var(--dim2);line-height:2}
 @media (max-width:720px){.stage{padding:8px}button{flex:1 1 44%}}
 </style>
-<link rel="icon" href="../../assets/img/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32.png">
-<link rel="apple-touch-icon" href="../../assets/img/favicon-180.png">
+<meta name="theme-color" content="#050c0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="旅行驿站">
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>@media (hover:none){html{-webkit-tap-highlight-color:transparent}*{-webkit-touch-callout:none}input,textarea,select{-webkit-touch-callout:default;user-select:text;-webkit-user-select:text}}</style>
 </head>
 <body>
 <div class="wrap">
@@ -586,12 +590,12 @@ var QR = (function () {
     try {
       var qr = QR.matrix(QR_TEXT, "M");
       var qs = 78;
-      var qx = 72, qy = H - 72 - 78;
+      var qx = W - 72 - 78, qy = H - 84 - 78;
       var cell = qs / (qr.size + 8);
       ctx.save();
-      ctx.fillStyle = "rgba(11,16,22,.96)";
+      ctx.fillStyle = "rgba(248,245,238,.97)";
       ctx.fillRect(qx - 5, qy - 5, qs + 10, qs + 10);
-      ctx.fillStyle = "rgba(206,242,238,.86)";
+      ctx.fillStyle = "rgba(18,49,53,.90)";
       for (var rr = 0; rr < qr.size; rr++)
         for (var cc = 0; cc < qr.size; cc++)
           if (qr.grid[rr][cc])
@@ -601,12 +605,32 @@ var QR = (function () {
     } catch (e) {}
   }
 
+  /* 存图：手机上优先走系统分享（可直接存相册/发微信），不支持再退回下载 */
+  function savePNG(cv, name){
+    function dl(){
+      var a = document.createElement("a");
+      a.href = cv.toDataURL("image/png");
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+    if (!(navigator.canShare && cv.toBlob)){ dl(); return; }
+    cv.toBlob(function (b) {
+      try {
+        var f = new File([b], name, { type: "image/png" });
+        if (navigator.canShare({ files: [f] })){
+          navigator.share({ files: [f] }).catch(dl);
+          return;
+        }
+      } catch (e) {}
+      dl();
+    }, "image/png");
+  }
+
   function save(){
     try{
-      var a = document.createElement("a");
-      a.download = "防风Zephyr-名片.png";
-      a.href = cv.toDataURL("image/png");
-      a.click();
+      savePNG(cv, "防风Zephyr-名片.png");
     }catch(e){
       alert("这台浏览器不让存图，右键点名片选「图片另存为」。");
     }
@@ -683,5 +707,6 @@ var QR = (function () {
   });
 })();
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('../sw.js').catch(function(){})})}</script>
 </body>
 </html>

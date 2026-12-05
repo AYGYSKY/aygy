@@ -162,9 +162,13 @@ footer{
   .canvas-wrap{max-width:340px;margin:0 auto}
 }
 </style>
-<link rel="icon" href="../../assets/img/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32.png">
-<link rel="apple-touch-icon" href="../../assets/img/favicon-180.png">
+<meta name="theme-color" content="#050c0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="旅行驿站">
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>@media (hover:none){html{-webkit-tap-highlight-color:transparent}*{-webkit-touch-callout:none}input,textarea,select{-webkit-touch-callout:default;user-select:text;-webkit-user-select:text}}</style>
 </head>
 <body>
 <script src="data.js"></script>
@@ -293,6 +297,29 @@ footer{
     gal.appendChild(b);
   });
 
+  /* 存图：手机上优先走系统分享（可直接存相册/发微信），不支持再退回下载 */
+  function savePNG(cv, name){
+    function dl(){
+      var a = document.createElement("a");
+      a.href = cv.toDataURL("image/png");
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+    if (!(navigator.canShare && cv.toBlob)){ dl(); return; }
+    cv.toBlob(function (b) {
+      try {
+        var f = new File([b], name, { type: "image/png" });
+        if (navigator.canShare({ files: [f] })){
+          navigator.share({ files: [f] }).catch(dl);
+          return;
+        }
+      } catch (e) {}
+      dl();
+    }, "image/png");
+  }
+
   function select(i){
     cur = (i + STICKERS.length) % STICKERS.length;
     pic.src = STICKERS[cur].d;
@@ -405,12 +432,7 @@ footer{
       ctx.fillText("防风 Zephyr", S - pad * 0.6, S - pad * 0.4);
 
       try {
-        var url = cv.toDataURL("image/png");
-        var a = document.createElement("a");
-        a.href = url;
-        a.download = "防风-配文-" + STICKERS[cur].n + "-" + STICKERS[cur].l + ".png";
-        document.body.appendChild(a);
-        a.click();
+        savePNG(cv, "防风-配文-" + STICKERS[cur].n + "-" + STICKERS[cur].l + ".png");
         document.body.removeChild(a);
       } catch (err){
         fhint.textContent = "导出被浏览器拦了。用 python -m http.server 打开本页再试。";
@@ -496,5 +518,6 @@ footer{
   });
 })();
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('../sw.js').catch(function(){})})}</script>
 </body>
 </html>

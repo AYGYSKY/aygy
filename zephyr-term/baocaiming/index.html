@@ -230,9 +230,13 @@ button:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
 .toterm:hover{color:#8ff5ec;border-color:rgba(0,201,194,.6);background:rgba(0,158,157,.14)}
 @media (max-width:560px){ .toterm{left:12px;top:10px;font-size:10px;padding:5px 9px} }
 </style>
-<link rel="icon" href="../../assets/img/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32.png">
-<link rel="apple-touch-icon" href="../../assets/img/favicon-180.png">
+<meta name="theme-color" content="#050c0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="旅行驿站">
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>@media (hover:none){html{-webkit-tap-highlight-color:transparent}*{-webkit-touch-callout:none}input,textarea,select{-webkit-touch-callout:default;user-select:text;-webkit-user-select:text}}</style>
 </head>
 <body>
 <a class="toterm" href="../index.html">← 终端</a>
@@ -344,5 +348,6 @@ function settle(shown) { var idx = Math.random() < 0.5 ? shown : pickIndex(); if
   });
 })();
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('../sw.js').catch(function(){})})}</script>
 </body>
 </html>

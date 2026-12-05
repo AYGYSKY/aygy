@@ -102,6 +102,17 @@
     opacity:0;transition:opacity .5s ease;pointer-events:none}
   .dmc.on{opacity:1}
   .xmf{display:none}
+
+  /* ---------- 魔法阵 ---------- */
+  #mg{display:none}
+  body.mg-on #mg{display:block;position:fixed;inset:0;z-index:6}
+  body.mg-on #mgc{position:absolute;inset:0;width:100%;height:100%;display:block}
+  body.mg-on .cmd{z-index:10}
+  body.mg-on .nav{opacity:0;pointer-events:none;transition:opacity .5s}
+  body.mg-on #mgx{display:block;z-index:11}
+  body.mg-on .cursor.open .cmd{opacity:.55;transform:translateY(25vh);transition:opacity .45s,transform .45s}
+  body.mg-on .cursor.open .cmd:hover{opacity:1}
+  #mgx{display:none}
   body.xm-on #stage.xmf{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:6}
   body.xm-on #vig.xmf{display:block;position:fixed;inset:0;z-index:7;pointer-events:none;
     background:radial-gradient(ellipse 84% 88% at 50% 50%, rgba(0,0,0,0) 38%, rgba(0,0,0,.20) 70%, rgba(0,0,0,.62) 100%)}
@@ -248,6 +259,12 @@
   .cmd .out .l.err{color:#ff6b6b}
   .cmd .out .l.dim{color:rgba(255,255,255,.42)}
   .cmd .out .l.ok{color:var(--cyan)}
+  .cmd .out.sky-on{max-height:360px}
+  .cmd .out .skywrap{position:relative;margin:8px 0 2px}
+  .cmd .out .skywrap pre{margin:0;font-family:"Courier New",ui-monospace,monospace;
+    font-size:11px;line-height:1.05;letter-spacing:0;white-space:pre}
+  .cmd .out .skywrap pre.w{position:absolute;left:0;top:0;color:rgba(111,227,214,.45)}
+  .cmd .out .skywrap pre.s{position:relative;color:#b6fff8}
   .cmd .out::-webkit-scrollbar{width:3px}
   .cmd .out::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16)}
   .cmd .line{
@@ -325,6 +342,20 @@
 <link rel="icon" href="assets/img/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AYGY 暗夜古韵">
+<meta property="og:title" content="ANSE 安娜斯千 · 角色自述">
+<meta property="og:description" content="会说话的一坨代码。懒得好好说话，但活儿会做完。">
+<meta property="og:image" content="https://aygysky.github.io/aygy/assets/img/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://aygysky.github.io/aygy/anse.html">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ANSE 安娜斯千 · 角色自述">
+<meta name="twitter:description" content="会说话的一坨代码。懒得好好说话，但活儿会做完。">
+<meta name="twitter:image" content="https://aygysky.github.io/aygy/assets/img/og-cover.png">
 </head>
 <body>
 
@@ -344,6 +375,8 @@
   <canvas id="stage" class="xmf" aria-hidden="true"></canvas>
   <div id="vig" class="xmf"></div>
   <div id="fade" class="xmf"></div>
+  <div id="mg" aria-hidden="true"><canvas id="mgc"></canvas></div>
+  <button id="mgx" class="dmx" aria-label="关闭魔法阵">×</button>
   <div id="load" class="xmf"></div>
   <div id="xmcap" class="xmf"><span id="xmcapT"></span><em id="xmcapS"></em></div>
 <div id="xmo" class="xmf"></div>
@@ -449,6 +482,7 @@
 
 <script src="assets/js/dm.js"></script>
 <script src="assets/js/xmas-full.js"></script>
+<script src="assets/js/magic.js"></script>
 <script>
 (function(){
   var c = document.getElementById('rain');
@@ -529,6 +563,8 @@
 })();
 </script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/sky-data.js"></script>
+<script src="assets/js/sky.js"></script>
 
 <script>
 (function(){
@@ -548,6 +584,15 @@
     out.appendChild(d);
     out.scrollTop = out.scrollHeight;
     return d;
+  }
+
+  function skyFmt(d){
+    function p2(n){ return n < 10 ? '0' + n : '' + n; }
+    return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+  }
+  function skySolstice(winter){
+    var y = new Date().getFullYear();
+    return winter ? new Date(y, 11, 21, 20, 0, 0) : new Date(y, 5, 21, 20, 0, 0);
   }
 
 
@@ -903,6 +948,29 @@
     document.documentElement.style.overflow = '';
   }
   window.xmShow = xmShow; window.xmHide = xmHide;
+
+  /* ---------- 魔法阵 ---------- */
+  var mgOn = false;
+  function mgShow(sec){
+    if (mgOn) return;
+    if (!window.MagicCircle){ line('magic: 没加载上', 'err'); return; }
+    document.body.classList.add('mg-on');
+    document.documentElement.style.overflow = 'hidden';
+    try { MagicCircle.boot(typeof sec === 'number' ? sec : 0); } catch(e){ line('magic: ' + e.message, 'err'); return; }
+    mgOn = true;
+    line('[ok] magic · 七芒阵，八秒一轮', 'ok');
+    line('按 Esc 或右上角 × 收起', 'dim');
+  }
+  function mgHide(){
+    if (!mgOn) return;
+    mgOn = false;
+    try { if (window.MagicCircle) MagicCircle.stop(); } catch(e){}
+    document.body.classList.remove('mg-on');
+    document.documentElement.style.overflow = '';
+  }
+  window.mgShow = mgShow; window.mgHide = mgHide;
+  var mgB = document.getElementById('mgx');
+  if (mgB) mgB.addEventListener('click', function(){ if (mgOn) mgHide(); });
   var xmB = document.getElementById('xmx');
   if (xmB) xmB.addEventListener('click', function(){ if (xmOn) xmHide(); });
 
@@ -1028,9 +1096,14 @@
       pwShow();
       return;
     }
+    if (k === 'magic' || k === '阵' || k === '魔法阵' || k.indexOf('magic ') === 0){
+      var sec = parseFloat(v.replace(/[^0-9.]/g, ''));
+      mgShow(isNaN(sec) ? 0 : sec);
+      return;
+    }
     if (k === 'xmas' || k === 'tree'){
       xmShow();
-      line('[ok] xmas · 一棵树的二十秒', 'ok');
+      line('[ok] xmas · 一棵树的三十秒', 'ok');
       line('按 Esc 或右上角 × 收起', 'dim');
       return;
     }
@@ -1069,13 +1142,35 @@
       line('这里不是 vim。要收东西就按 Esc。', 'dim');
       return;
     }
+    if (k === 'sky' || k.indexOf('sky ') === 0 || k === '星空' || k.indexOf('星空 ') === 0 || k === '看星'){
+      if (!window.SkyMap){ line('星图模块没加载上，刷新一次。', 'err'); return; }
+      var when = new Date(), tag = '今夜';
+      if (/7|七/.test(v)){ when = skySolstice(true); when.setDate(when.getDate() + 7); tag = '第七夜'; }
+      else if (/冬/.test(v)){ when = skySolstice(true); tag = '冬至'; }
+      else if (/夏/.test(v)){ when = skySolstice(false); tag = '夏至'; }
+      var r = window.SkyMap.render(when, 31.2, 121.5, 70, 22, 4.6);
+      var hh = Math.floor(r.lst / 15), mm = Math.round((r.lst / 15 - hh) * 60);
+      line('观测 ' + skyFmt(when) + ' · 恒星时 ' + (hh < 10 ? '0' + hh : hh) + ':' + (mm < 10 ? '0' + mm : mm) + ' · ' + tag, 'ok');
+      line('可见 ' + r.visible + ' 颗 · ✦一等以上 ✧ ✱ * + 暗 · 青色线是星座 · 上北 右东', 'dim');
+      line('星表 d3-celestial（HYG）· 星座线 BSC5 · 本地计算，不联网', 'dim');
+      var wrap = document.createElement('div');
+      wrap.className = 'skywrap';
+      var pw = document.createElement('pre'); pw.className = 'w'; pw.textContent = r.wire;
+      var ps = document.createElement('pre'); ps.className = 's'; ps.textContent = r.text;
+      wrap.appendChild(pw); wrap.appendChild(ps);
+      out.appendChild(wrap);
+      out.classList.add('sky-on');
+      out.scrollTop = out.scrollHeight;
+      return;
+    }
     if (k === 'help'){
       var hseq = [
         ['可用：help / whoami / clear / ls', ''],
         ['页面：home  aygy  zephyr  fanda  words', 'dim'],
-        ['彩蛋：anse 点阵（需密码）/ xmas 一棵树 / hello world', 'dim'],
+        ['彩蛋：anse 点阵（需密码）/ xmas 一棵树 / magic 七芒阵 / hello world', 'dim'],
         ['收起：Esc 或右上角 ×', 'dim'],
-        ['?  七字合一词，词由七字生', 'dim']
+        ['?  七字合一词，词由七字生', 'dim'],
+        ['星空：sky   /   sky 7   /   sky 冬   /   sky 夏', 'dim']
       ];
       if (L3()) hseq.push(['anna 叫一声  /  city 城里', 'dim']);
       hseq.forEach(function(it, i){
@@ -1095,6 +1190,7 @@
     }
     if (k === 'clear'){
       out.innerHTML = '';
+      out.classList.remove('sky-on');
       return;
     }
     if (routes[k]){
@@ -1103,7 +1199,7 @@
       return;
     }
     var near = null, best = 99;
-    ['help','whoami','clear','ls','anse','xmas','tree','hello','home','aygy','zephyr','fanda','words',':q','lantern','anna','city'].forEach(function(c){
+    ['help','whoami','clear','ls','anse','xmas','tree','hello','home','aygy','zephyr','fanda','words',':q','lantern','anna','city','sky','magic'].forEach(function(c){
       var d = lev(v, c);
       if (d < best){ best = d; near = c; }
     });
@@ -1155,6 +1251,7 @@
   document.addEventListener('keydown', function(e){
 
     if (e.key === 'Escape' && xmOn){ xmHide(); return; }
+    if (e.key === 'Escape' && mgOn){ mgHide(); return; }
     if (e.key === 'Escape' && pwDiv.classList.contains('on')){ pwHide(); return; }
     if (!cursorEl.classList.contains('open')) return;
     if (e.target === cin || e.target === pwi) return;

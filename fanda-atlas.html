@@ -1,0 +1,1064 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/img/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/img/favicon-180.png">
+<title>阵图图鉴 · 泛大陆联合学院</title>
+<style>
+:root{
+  --bg:#0d0e10; --panel:#16181b; --panel2:#1d2024; --ink:#e9e5db; --mute:#8b8f8d;
+  --line:#2a2d31; --accent:#c98a4b; --accent2:#7fb0a8;
+}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);
+  font:13.5px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+
+/* 顶栏 */
+.top{position:sticky;top:0;z-index:30;display:flex;gap:14px;align-items:center;flex-wrap:wrap;
+  padding:12px 22px;background:rgba(13,14,16,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand h1{font-size:17px;margin:0;letter-spacing:.6px}
+.brand .sub{font-size:11.5px;color:var(--mute);margin-top:1px}
+.top .grow{flex:1}
+.presetbox{display:flex;gap:8px;align-items:center}
+.presetbox select{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:220px}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#1a1206;font-weight:600}
+.btn.primary:hover{color:#1a1206;filter:brightness(1.06)}
+
+/* 主体 */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;max-width:1360px;margin:0 auto;padding:20px 22px 60px}
+aside{position:sticky;top:72px;align-self:start;max-height:calc(100vh - 92px);overflow:auto;padding-right:4px}
+aside::-webkit-scrollbar{width:8px}
+aside::-webkit-scrollbar-thumb{background:#2c2f33;border-radius:4px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+details[open]{background:var(--panel)}
+summary{padding:10px 13px;cursor:pointer;font-size:12.5px;color:var(--ink);list-style:none;
+  display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'▾';color:var(--mute);font-size:11px;transition:.15s}
+details:not([open]) summary::after{transform:rotate(-90deg)}
+.body{padding:2px 13px 13px}
+.field{margin:9px 0}
+.field .lab{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-bottom:3px}
+.field .lab b{color:var(--ink);font-weight:500;font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
+input[type=range]{width:100%;accent-color:var(--accent);height:18px}
+input[type=text],select{width:100%;background:#101215;border:1px solid var(--line);border-radius:7px;padding:6px 8px;font-size:12.5px}
+input[type=text]:focus,select:focus{outline:none;border-color:var(--accent)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* 舞台 */
+.stage{min-width:0}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.toolbar .name{font-size:14px;font-weight:600;margin-right:auto}
+.toolbar .name small{display:block;font-weight:400;color:var(--mute);font-size:11.5px}
+.frame{background:#000;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid;place-items:center;
+  width:min(100%, min(72vh, 720px));aspect-ratio:1/1;margin:0 auto}
+.frame svg{width:100%;height:100%;display:block}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px;
+  color:var(--mute);font-size:12.5px;line-height:1.85}
+.note b{color:var(--ink);font-weight:600}
+
+/* 画廊 */
+.galwrap{margin-top:22px}
+.galwrap h3{font-size:12px;color:var(--mute);font-weight:500;letter-spacing:.5px;margin:18px 0 8px}
+.galwrap h3:first-child{margin-top:0}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:9px}
+.gallery figure{margin:0;cursor:pointer;border:1px solid var(--line);border-radius:10px;overflow:hidden;
+  background:#000;transition:transform .12s,border-color .12s}
+.gallery figure:hover{transform:translateY(-2px);border-color:var(--accent)}
+.gallery figure.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.gallery svg{width:100%;height:auto;display:block}
+.gallery figcaption{font-size:10.5px;color:var(--mute);padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--panel)}
+
+/* 全屏 */
+#fs{position:fixed;inset:0;z-index:60;background:rgba(6,6,7,.96);display:none;place-items:center;padding:26px}
+#fs.on{display:grid}
+#fs .inner{max-width:min(92vw,92vh);width:100%}
+#fs svg{width:100%;height:auto;display:block;border-radius:12px}
+#fs .close{position:fixed;top:16px;right:20px;font-size:22px;background:none;border:0;color:#bbb;cursor:pointer}
+@media(max-width:980px){
+  .layout{grid-template-columns:1fr;padding:14px}
+  aside{position:static;max-height:none;order:2}
+  .stage{order:1}
+  .frame{max-height:none}
+  .presetbox select{min-width:0;flex:1}
+  .gallery{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="brand">
+    <a class="backlink" href="fanda.html#atlas" style="color:#8b8f8d;text-decoration:none;font-size:12px;border-bottom:1px dotted rgba(139,143,141,.5);margin-right:4px">← 返回学院</a>
+    <h1>阵图图鉴</h1>
+    <div class="sub">泛大陆联合学院 · 礼制处藏 · <span id="total">0</span> 张</div>
+  </div>
+  <div class="grow"></div>
+  <div class="presetbox">
+    <select id="preset"></select>
+    <button class="btn" id="dice" title="换随机种子">换种子</button>
+    <button class="btn" id="reset">重置</button>
+  </div>
+</div>
+
+<div class="layout">
+  <section class="stage">
+    <div class="toolbar">
+      <div class="name"><span id="curName">—</span><small id="curNote"></small></div>
+      <select id="pngSize" style="width:auto">
+        <option value="1024">1024</option>
+        <option value="2048" selected>2048</option>
+        <option value="4096">4096</option>
+      </select>
+      <label class="btn" style="display:flex;gap:6px;align-items:center;cursor:pointer" title="纸场景可导出透明底">
+        <input type="checkbox" id="alpha"> 透明
+      </label>
+      <label class="btn" style="display:flex;gap:6px;align-items:center;cursor:pointer" title="仅青绿风格有自转">
+        <input type="checkbox" id="anim" checked> 动画
+      </label>
+      <button class="btn primary" id="svgBtn">导出 SVG</button>
+      <button class="btn" id="pngBtn">导出 PNG</button>
+      <button class="btn" id="fsBtn">全屏</button>
+    </div>
+
+    <div class="frame" id="frame"></div>
+    <div class="note" id="note"></div>
+
+    <div class="galwrap" id="galwrap"></div>
+  </section>
+
+  <aside>
+    <details open>
+      <summary>结构</summary>
+      <div class="body">
+        <div class="field"><div class="lab"><span>环数</span><b id="vRings">2</b></div><input id="rings" type="range" min="1" max="4" step="1" value="2"></div>
+        <div class="field"><div class="lab"><span>对称等分 / 刻度</span><b id="vDiv">0</b></div><input id="div" type="range" min="0" max="96" step="1" value="0"></div>
+        <div class="field"><div class="lab"><span>中心花瓣</span><b id="vPet">0</b></div><input id="pet" type="range" min="0" max="24" step="1" value="0"></div>
+        <div class="two">
+          <div class="field"><div class="lab"><span>芒星点数</span><b id="vStar">0</b></div><input id="star" type="range" min="0" max="12" step="1" value="0"></div>
+          <div class="field"><div class="lab"><span>跳步</span><b id="vSkip">2</b></div><input id="skip" type="range" min="2" max="6" step="1" value="2"></div>
+        </div>
+        <div class="field"><div class="lab"><span>芒星半径</span><b id="vSR">0.75</b></div><input id="sr" type="range" min="0.3" max="0.95" step="0.01" value="0.75"></div>
+      </div>
+    </details>
+
+    <details open>
+      <summary>符号</summary>
+      <div class="body">
+        <div class="field"><div class="lab"><span>图章数</span><b id="vGly">0</b></div><input id="gly" type="range" min="0" max="72" step="1" value="0"></div>
+        <div class="field">
+          <div class="lab"><span>图章样式</span></div>
+          <select id="gk">
+            <option value="rune">符文（三笔）</option>
+            <option value="tick">刻痕</option>
+            <option value="dot">点</option>
+            <option value="zodiac">黄道十二宫</option>
+            <option value="planet">七曜</option>
+            <option value="element">四元素</option>
+          </select>
+        </div>
+        <div class="field"><div class="lab"><span>环带铭文</span><b id="vTlen">0</b></div>
+          <input id="ttext" type="text" placeholder="例如 SOLVE ET COAGULA" maxlength="48"></div>
+        <div class="field"><div class="lab"><span>铭文半径</span><b id="vTr">0.9</b></div><input id="tr" type="range" min="0.55" max="0.98" step="0.01" value="0.9"></div>
+      </div>
+    </details>
+
+    <details>
+      <summary>外观</summary>
+      <div class="body">
+        <div class="field"><div class="lab"><span>发光强度</span><b id="vGlow">10</b></div><input id="glow" type="range" min="0" max="20" step="1" value="10"></div>
+        <div class="field"><div class="lab"><span>墨线粗细</span><b id="vW">1.1</b></div><input id="w" type="range" min="0.4" max="3" step="0.05" value="1.1"></div>
+        <div class="field"><div class="lab"><span>手抖</span><b id="vWob">0.006</b></div><input id="wob" type="range" min="0" max="0.03" step="0.001" value="0.006"></div>
+        <div class="field"><div class="lab"><span>随机种子</span><b id="vSeed">7</b></div><input id="seed" type="range" min="1" max="200" step="1" value="7"></div>
+      </div>
+    </details>
+  </aside>
+</div>
+
+<div id="fs"><button class="close" id="fsClose">×</button><div class="inner" id="fsInner"></div></div>
+
+<script>
+// 法阵生成器 v3：环 / 芒星 / 多边 / 图章 / 铭文 / 纹样，分「发光 + 内焰 + 墨线」三层
+// 浏览器挂 window.FaZhen，Node 里 module.exports
+(function (root) {
+  'use strict';
+
+  function rng(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const TAU = Math.PI * 2;
+  const fmt = n => (Math.round(n * 100) / 100).toString();
+  const polar = (cx, cy, r, a) => [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+  const D2R = Math.PI / 180;
+
+  // ---------- 基础图形 ----------
+
+  function circleD(cx, cy, r, wobble, rand, n) {
+    const steps = n || 110;
+    let d = '';
+    for (let i = 0; i <= steps; i++) {
+      const a = (i / steps) * TAU;
+      const rr = r * (1 + (rand() - 0.5) * 2 * wobble);
+      const [x, y] = polar(cx, cy, rr, a);
+      d += (i ? 'L' : 'M') + fmt(x) + ' ' + fmt(y);
+    }
+    return d + 'Z';
+  }
+  function arcD(cx, cy, r, a0, a1) {
+    const [x0, y0] = polar(cx, cy, r, a0), [x1, y1] = polar(cx, cy, r, a1);
+    const large = Math.abs(a1 - a0) > Math.PI ? 1 : 0;
+    return `M${fmt(x0)} ${fmt(y0)}A${fmt(r)} ${fmt(r)} 0 ${large} 1 ${fmt(x1)} ${fmt(y1)}`;
+  }
+  // 正 n 角星 {n/k}
+  function starD(cx, cy, r, n, k, rotDeg) {
+    const pts = [];
+    const rot = (rotDeg || 0) * D2R - Math.PI / 2;
+    for (let i = 0; i < n; i++) pts.push(polar(cx, cy, r, rot + (i * TAU) / n));
+    const order = [];
+    let idx = 0;
+    for (let i = 0; i < n; i++) { order.push(pts[idx]); idx = (idx + (k || 2)) % n; }
+    return 'M' + order.map(p => fmt(p[0]) + ' ' + fmt(p[1])).join('L') + 'Z';
+  }
+  // 正多边形
+  function polyD(cx, cy, r, sides, rotDeg) {
+    const rot = (rotDeg || 0) * D2R - Math.PI / 2;
+    const pts = [];
+    for (let i = 0; i < sides; i++) pts.push(polar(cx, cy, r, rot + (i * TAU) / sides));
+    return 'M' + pts.map(p => fmt(p[0]) + ' ' + fmt(p[1])).join('L') + 'Z';
+  }
+
+  // ---------- 符号表（均为手写 path，局部坐标 -1..1，不依赖字体）----------
+  // 元素：炼金术四元素三角（火/水/风/土）
+  const ELEMENT = [
+    'M0 -0.9L0.9 0.8L-0.9 0.8Z',                    // 火：正三角
+    'M0 0.9L0.9 -0.8L-0.9 -0.8Z',                    // 水：倒三角
+    'M0 -0.9L0.9 0.8L-0.9 0.8ZM-0.55 0.15L0.55 0.15', // 风：正三角 + 横
+    'M0 0.9L0.9 -0.8L-0.9 -0.8ZM-0.55 -0.15L0.55 -0.15', // 土：倒三角 + 横
+  ];
+  // 七曜（简化几何）
+  const PLANET = [
+    'M0 0A0.5 0.5 0 1 1 0.01 0ZM0 0A0.1 0.1 0 1 1 0.01 0',              // ☉
+    'M0.3 -0.7A0.75 0.75 0 1 0 0.3 0.7A0.6 0.6 0 1 1 0.3 -0.7Z',          // ☽
+    'M0 -0.55A0.55 0.55 0 1 1 0 0.55A0.55 0.55 0 1 1 0 -0.55ZM-0.45 0.55L0.45 0.55M0 0.55L0 0.95M-0.35 -0.9L0.35 -0.9', // ☿
+    'M0 -0.2A0.42 0.42 0 1 1 0 0.64A0.42 0.42 0 1 1 0 -0.2ZM0 0.64L0 1M-0.45 0.72L0.45 0.72',  // ♀
+    'M0 -0.3A0.45 0.45 0 1 1 0 0.6A0.45 0.45 0 1 1 0 -0.3ZM0.3 0.42L0.9 0.98M0.55 0.85L0.9 0.98L0.95 0.62', // ♂
+    'M-0.55 -0.35A0.35 0.35 0 1 1 -0.55 0.5M0 0.1L0 0.95M-0.4 0.35L0.4 0.35',   // ♃
+    'M-0.4 -0.65L0.1 -0.65A0.3 0.3 0 0 1 0.1 -0.05L-0.4 -0.05M0.1 -0.65L0.1 0.6A0.3 0.3 0 0 0 0.1 1M-0.4 0.35L0.1 0.35', // ♄
+  ];
+  // 黄道十二宫（近似几何，非字体字形）
+  const ZODIAC = [
+    'M-0.6 0.5L0 -0.7L0.6 0.5M-0.4 0.1L0.4 0.1',                 // ♈
+    'M0 -0.1A0.42 0.42 0 1 1 0 0.74M0 -0.1A0.4 0.4 0 0 0 0 -0.85', // ♉
+    'M-0.3 -0.75L-0.3 0.75M0.3 -0.75L0.3 0.75M-0.3 -0.35A0.3 0.3 0 0 1 0.3 -0.35M-0.3 0.35A0.3 0.3 0 0 0 0.3 0.35', // ♊
+    'M-0.5 -0.5A0.45 0.45 0 1 0 0.05 -0.05A0.45 0.45 0 1 1 0.5 0.5M0.05 -0.05A0.3 0.3 0 1 1 0.05 0.6A0.3 0.3 0 1 0 0.05 -0.05', // ♋
+    'M0 -0.75L0 0.75M0 -0.35A0.35 0.35 0 0 1 0.55 0M0 -0.35A0.35 0.35 0 0 0 -0.55 0M0.2 0.6A0.35 0.35 0 1 0 -0.35 0.85', // ♌
+    'M0.35 -0.75L-0.2 -0.75A0.35 0.35 0 0 0 -0.2 0L0.2 0A0.35 0.35 0 0 1 0.2 0.75L-0.4 0.75M-0.2 -0.2L0.3 0.55', // ♍
+    'M-0.55 0.15L0.55 0.15M-0.55 0.15A0.35 0.35 0 1 1 -0.55 0.15', // ♎
+    'M0.2 -0.75L-0.2 -0.75A0.35 0.35 0 0 0 -0.2 0L0.2 0A0.35 0.35 0 0 1 0.2 0.7L-0.15 0.7M0.2 0.2L0.85 0.85M0.55 0.65L0.85 0.85L0.9 0.45', // ♏
+    'M-0.5 0.6L0.5 0.6M-0.25 0.6L0.45 -0.6M0.45 -0.6L0.75 -0.15M0.45 -0.6L0.1 -0.5', // ♐
+    'M-0.55 -0.6A0.25 0.25 0 1 1 -0.55 -0.1M-0.55 -0.1L-0.15 0.35M-0.15 0.35A0.25 0.25 0 1 1 -0.05 0.75', // ♑
+    'M-0.6 -0.35L-0.6 -0.15A0.25 0.25 0 0 0 -0.1 -0.15A0.25 0.25 0 0 1 0.4 -0.15M-0.6 0.35L-0.6 0.15A0.25 0.25 0 0 0 -0.1 0.15A0.25 0.25 0 0 1 0.4 0.15', // ♒
+    'M-0.5 -0.6L0.1 -0.6A0.3 0.3 0 0 1 0.1 0L-0.1 0A0.3 0.3 0 0 0 -0.1 0.6L0.5 0.6', // ♓
+  ];
+
+  function symbolPath(shape, cx, cy, size, rotDeg) {
+    // scale 会把 stroke-width 一起放大，所以要预先除回去，否则 1px 线变成 20px 的实心块
+    return `<path d="${shape}" transform="translate(${fmt(cx)} ${fmt(cy)}) rotate(${fmt(rotDeg || 0)}) scale(${fmt(size)})" stroke-width="${fmt(1.15 / size)}" fill="none" stroke-linejoin="round"/>`;
+  }
+
+  // 图章：rune 三笔 / tick 刻痕 / dot 点 / zodiac / planet / element
+  function glyph(cx, cy, r, a, kind, rand) {
+    const [x, y] = polar(cx, cy, r, a);
+    const s = Math.max(3.5, r * 0.032);
+    const deg = (a * 180) / Math.PI + 90;
+    if (kind === 'zodiac' || kind === 'planet' || kind === 'element') {
+      const table = kind === 'zodiac' ? ZODIAC : kind === 'planet' ? PLANET : ELEMENT;
+      const shape = table[Math.round((a / TAU) * table.length) % table.length];
+      // 符号比刻痕大得多，否则被发光糊成一团
+      return symbolPath(shape, x, y, Math.max(10, r * 0.09), deg);
+    }
+    const parts = [];
+    if (kind === 'tick') parts.push(`M0 ${fmt(-s)}L0 ${fmt(s)}`);
+    else if (kind === 'dot') parts.push(`M0 0L${fmt(s * 0.6)} 0`);
+    else for (let i = 0; i < 3; i++) {
+      parts.push(`M${fmt((rand() - 0.5) * s * 1.7)} ${fmt((rand() - 0.5) * s * 1.7)}L${fmt((rand() - 0.5) * s * 1.7)} ${fmt((rand() - 0.5) * s * 1.7)}`);
+    }
+    return `<path d="${parts.join('')}" transform="translate(${fmt(x)} ${fmt(y)}) rotate(${fmt(deg)})"/>`;
+  }
+
+  // ---------- 七门母题（原有）----------
+  function motif(kind, cx, cy, R, rand) {
+    const out = [];
+    const r1 = R * 0.60, r2 = R * 0.38, r3 = R * 0.16;
+    if (kind === 'element') {
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * TAU + Math.PI / 4;
+        const [px, py] = polar(cx, cy, r2, a);
+        out.push(`<circle cx="${fmt(px)}" cy="${fmt(py)}" r="${fmt(r3)}"/>`);
+      }
+      const tri = [0, 1, 2].map(i => polar(cx, cy, r2 * 1.02, (i / 3) * TAU - Math.PI / 2));
+      out.push(`<polygon points="${tri.map(p => fmt(p[0]) + ',' + fmt(p[1])).join(' ')}"/>`);
+    } else if (kind === 'release') {
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * TAU;
+        const [x1, y1] = polar(cx, cy, r3, a), [x2, y2] = polar(cx, cy, r1, a);
+        out.push(`<path d="M${fmt(x1)} ${fmt(y1)}L${fmt(x2)} ${fmt(y2)}"/>`);
+        const [tx, ty] = polar(cx, cy, r1 * 1.05, a);
+        out.push(`<circle cx="${fmt(tx)}" cy="${fmt(ty)}" r="${fmt(R * 0.008)}" fill="__C__" stroke="none"/>`);
+      }
+    } else if (kind === 'form') {
+      for (let k = 0; k < 3; k++) {
+        const r = r2 * (1 - k * 0.26);
+        const pts = [0, 1, 2, 3].map(i => polar(cx, cy, r, (i / 4) * TAU + Math.PI / 4));
+        out.push(`<polygon points="${pts.map(p => fmt(p[0]) + ',' + fmt(p[1])).join(' ')}"/>`);
+      }
+    } else if (kind === 'soul') {
+      out.push(`<circle cx="${fmt(cx - r3 * 0.8)}" cy="${fmt(cy)}" r="${fmt(r3 * 1.15)}"/>`);
+      out.push(`<circle cx="${fmt(cx + r3 * 0.8)}" cy="${fmt(cy)}" r="${fmt(r3 * 1.15)}"/>`);
+      let d = '';
+      for (let i = 0; i <= 130; i++) {
+        const t = i / 130, a = t * TAU * 2.1, rr = r3 * (0.1 + t * 0.9);
+        const [x, y] = polar(cx, cy, rr, a);
+        d += (i ? 'L' : 'M') + fmt(x) + ' ' + fmt(y);
+      }
+      out.push(`<path d="${d}"/>`);
+    } else if (kind === 'space') {
+      const up = [0, 1, 2].map(i => polar(cx, cy, r2, (i / 3) * TAU - Math.PI / 2));
+      const dn = [0, 1, 2].map(i => polar(cx, cy, r2, (i / 3) * TAU + Math.PI / 2));
+      out.push(`<polygon points="${up.map(p => fmt(p[0]) + ',' + fmt(p[1])).join(' ')}"/>`);
+      out.push(`<polygon points="${dn.map(p => fmt(p[0]) + ',' + fmt(p[1])).join(' ')}"/>`);
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * TAU + Math.PI / 4;
+        const [p, q] = polar(cx, cy, r1 * 0.98, a);
+        out.push(`<rect x="${fmt(p - 7)}" y="${fmt(q - 7)}" width="14" height="14"/>`);
+      }
+    } else if (kind === 'time') {
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * TAU;
+        const [x1, y1] = polar(cx, cy, r2, a);
+        const [x2, y2] = polar(cx, cy, r2 + (i % 3 === 0 ? R * 0.075 : R * 0.04), a);
+        out.push(`<path d="M${fmt(x1)} ${fmt(y1)}L${fmt(x2)} ${fmt(y2)}"/>`);
+      }
+      let d = '';
+      for (let i = 0; i <= 150; i++) {
+        const t = i / 150, a = t * TAU * 1.55 - Math.PI / 2, rr = r3 * (0.18 + t * 0.82);
+        const [x, y] = polar(cx, cy, rr, a);
+        d += (i ? 'L' : 'M') + fmt(x) + ' ' + fmt(y);
+      }
+      out.push(`<path d="${d}"/>`);
+    } else if (kind === 'entropy') {
+      for (let k = 0; k < 5; k++) {
+        const rr = r2 * (1 - k * 0.16);
+        const seg = 9 - k;
+        for (let i = 0; i < seg; i++) {
+          if (rand() < 0.3) continue;
+          const a0 = (i / seg) * TAU + rand() * 0.1, a1 = a0 + (TAU / seg) * (0.4 + rand() * 0.25);
+          out.push(`<path d="${arcD(cx, cy, rr, a0, a1)}"/>`);
+        }
+      }
+    }
+    return out.join('');
+  }
+
+  // 生命之花：中心 + 两圈相切圆
+  function flowerD(cx, cy, R) {
+    const out = [];
+    const u = R * 0.26;
+    out.push(`<circle cx="${fmt(cx)}" cy="${fmt(cy)}" r="${fmt(u)}"/>`);
+    for (let i = 0; i < 6; i++) {
+      const [x, y] = polar(cx, cy, u, (i / 6) * TAU);
+      out.push(`<circle cx="${fmt(x)}" cy="${fmt(y)}" r="${fmt(u)}"/>`);
+    }
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * TAU;
+      const [x, y] = polar(cx, cy, u * 1.732, a);
+      out.push(`<circle cx="${fmt(x)}" cy="${fmt(y)}" r="${fmt(u)}"/>`);
+    }
+    return out.join('');
+  }
+
+  // ---------- 青绿风格：照作品集 assets/js/magic.js 的视觉语言重做（可动）----------
+  // 结构：外双环 + 刻度环 + 符文环 + 芒星（带暗底多边形）+ 纹样 + 内环 + 十字 + 核心 + 扫掠弧 + 粒子
+  function buildTeal(p) {
+    const S = p.size, cx = S / 2, cy = S / 2, R = S * 0.415;
+    const rand = rng(p.seed);
+    const INK = p.ink || '#d6ece8';
+    const ACC = p.glow || '#00c9c2';
+    const HOT = p.hot || '#c8fff8';
+    const PINK = p.pink || '#e58eb0';
+    const anim = p.animate !== false;
+    const rings = (p.rings && p.rings.length) ? p.rings : [1, 0.72];
+    const r0 = R * (rings[0] || 1);
+    const rot = (dur, dir) => anim
+      ? `<animateTransform attributeName="transform" type="rotate" from="${dir > 0 ? 0 : 360} ${fmt(cx)} ${fmt(cy)}" to="${dir > 0 ? 360 : 0} ${fmt(cx)} ${fmt(cy)}" dur="${dur}s" repeatCount="indefinite"/>`
+      : '';
+    const group = (inner, dur, dir, extra) => `<g${dur ? ` class="spin"` : ''}>${rot(dur, dir)}${inner}</g>`;
+
+    // 笔触集合：一层「粗而淡的强调光」+ 一层「细而亮的线」
+    const stroke = (d, w, color, alpha, linecap) =>
+      `<path d="${d}" stroke="${color}" stroke-width="${fmt(w)}" stroke-opacity="${alpha}" fill="none" stroke-linecap="${linecap || 'round'}" stroke-linejoin="round"/>`;
+
+    const out = [];
+
+    // 1) 外环：粗光 + 细线 + 副线
+    out.push(group(
+      stroke(circleD(cx, cy, r0, p.wobble, rand), p.inkWidth * 4.4, ACC, 0.16) +
+      stroke(circleD(cx, cy, r0, p.wobble, rand), p.inkWidth * 1.2, INK, 0.9) +
+      stroke(circleD(cx, cy, r0 * 0.965, p.wobble, rand), p.inkWidth * 0.8, INK, 0.45)
+      , 24, 1));
+
+    // 2) 刻度环（每 4 格一根长刻）
+    const tickN = p.ticks && p.ticks.count ? p.ticks.count : 0;
+    if (tickN > 0) {
+      let d = '';
+      const tr = r0 * (p.ticks.radius || 0.972);
+      const len = (p.ticks.len || 5) * (S / 1000) * 2.2;
+      for (let i = 0; i < tickN; i++) {
+        const a = (i / tickN) * TAU;
+        const big = i % 4 === 0;
+        const L = len * (big ? 1.8 : 1);
+        const [x1, y1] = polar(cx, cy, tr, a);
+        const [x2, y2] = polar(cx, cy, tr - L, a);
+        d += `M${fmt(x1)} ${fmt(y1)}L${fmt(x2)} ${fmt(y2)}`;
+      }
+      out.push(group(stroke(d, p.inkWidth * 0.85, INK, 0.62), 40, 1));
+    }
+
+    // 3) 符文环（四角星 / 菱形 / 细芒 / 十字环，画成 path，不用字体，免得缺字变豆腐块）
+    const runeN = p.runes && p.runes.count ? p.runes.count : 0;
+    if (runeN > 0) {
+      const rr = r0 * (p.runes.radius || 0.877);
+      const sz = rr * 0.032;
+      const rune = i => {
+        const k = i % 4;
+        if (k === 0) return 'M0 -1L0.3 -0.3L1 0L0.3 0.3L0 1L-0.3 0.3L-1 0L-0.3 -0.3Z';
+        if (k === 1) return 'M0 -1L0.62 0L0 1L-0.62 0Z';
+        if (k === 2) return 'M0 -1L0.15 -0.15L1 0L0.15 0.15L0 1L-0.15 0.15L-1 0L-0.15 -0.15Z';
+        return 'M-0.9 0H0.9M0 -0.9V0.9M0 0A0.55 0.55 0 1 1 0.01 0';
+      };
+      let t = '';
+      for (let i = 0; i < runeN; i++) {
+        const a = (i / runeN) * TAU - Math.PI / 2;
+        const [x, y] = polar(cx, cy, rr, a);
+        t += `<path d="${rune(i)}" transform="translate(${fmt(x)} ${fmt(y)}) rotate(${fmt((a * 180) / Math.PI + 90)}) scale(${fmt(sz)})" stroke="${INK}" stroke-width="${fmt(1.1 / sz)}" fill="none" stroke-opacity="0.85"/>`;
+      }
+      out.push(group(t, 18, -1));
+    }
+
+    // 4) 芒星 + 暗底多边形
+    if (p.star && p.star.points >= 3) {
+      const sr = r0 * (p.star.radius || 0.72);
+      const star = starD(cx, cy, sr, p.star.points, p.star.skip || 2, p.star.rotate || 0);
+      const ghost = polyD(cx, cy, sr, p.star.points, p.star.rotate || 0);
+      out.push(group(
+        stroke(ghost, p.inkWidth * 0.6, INK, 0.22) +
+        stroke(star, p.inkWidth * 4.0, ACC, 0.2) +
+        stroke(star, p.inkWidth * 1.15, HOT, 0.88)
+        , 32, -1));
+    }
+
+    // 5) 纹样：生命之花 / 花瓣
+    if (p.flower) out.push(group(stroke(flowerD(cx, cy, R).replace(/></g, '') === '' ? '' : flowerPaths(cx, cy, R), p.inkWidth * 0.8, INK, 0.55), 44, 1));
+    if (p.petals > 0) out.push(group(stroke(petalPaths(cx, cy, R * 0.86, p.petals), p.inkWidth * 0.85, INK, 0.55), 48, 1));
+
+    // 6) 内环（反向转，其中一圈带粉色副线）
+    for (let k = 1; k < rings.length; k++) {
+      const rin = R * rings[k];
+      out.push(group(
+        stroke(circleD(cx, cy, rin, p.wobble, rand), p.inkWidth * 0.9, INK, 0.55) +
+        stroke(circleD(cx, cy, rin * 0.94, p.wobble, rand), p.inkWidth * 0.7, PINK, 0.5)
+        , 20 + k * 6, -1));
+    }
+
+    // 6.5) 多重多边形（神印式的三重七边形、六芒的双三角）
+    if (Array.isArray(p.polygons)) {
+      let d = '';
+      p.polygons.forEach(o => { d += polyD(cx, cy, R * (o.radius || 0.6), o.sides || 6, o.rotate || 0); });
+      out.push(group(stroke(d, p.inkWidth * 0.9, INK, 0.55), 36, 1));
+    }
+
+    // 6.6) 七门母题（沿用旧渲染里的 motif，换成青绿笔触）
+    if (p.motif && p.motif !== 'none') {
+      const m = motif(p.motif, cx, cy, R * 0.86, rand).replace(/__C__/g, HOT);
+      out.push(group(`<g stroke="${INK}" stroke-width="${fmt(p.inkWidth * 0.9)}" fill="none" stroke-linejoin="round">${m}</g>`, 30, -1));
+    }
+
+    // 7) 十字短弧
+    if (p.cross) {
+      let d = '';
+      for (let i = 0; i < 4; i++) {
+        const a0 = (i * Math.PI) / 2 + 0.14, a1 = ((i + 1) * Math.PI) / 2 - 0.14;
+        d += arcD(cx, cy, r0 * 0.34, a0, a1);
+      }
+      out.push(group(stroke(d, p.inkWidth * 0.9, INK, 0.5), 28, 1));
+    }
+
+    // 8) 扫掠弧（60°，最亮的一道光）
+    const sweepD = arcD(cx, cy, r0 * 0.985, 0, Math.PI / 3);
+    out.push(group(
+      stroke(sweepD, p.inkWidth * 6, ACC, 0.22) +
+      stroke(sweepD, p.inkWidth * 1.6, HOT, 0.8)
+      , 6, 1));
+
+    // 9) 核心光球（呼吸）
+    const coreR = R * 0.06;
+    const core = `<circle cx="${fmt(cx)}" cy="${fmt(cy)}" r="${fmt(coreR)}" fill="url(#coreGrad)">
+      ${anim ? `<animate attributeName="r" values="${fmt(coreR * 0.8)};${fmt(coreR * 1.25)};${fmt(coreR * 0.8)}" dur="2.6s" repeatCount="indefinite"/>` : ''}
+    </circle>`;
+
+    // 10) 粒子（位置固定，只呼吸透明度）
+    const pn = p.particles && p.particles.count ? p.particles.count : 0;
+    let dots = '';
+    for (let i = 0; i < pn; i++) {
+      const a = rand() * TAU, rr = R * (0.3 + rand() * 0.68);
+      const [x, y] = polar(cx, cy, rr, a);
+      const sz = (0.6 + rand() * 1.5) * (S / 1000) * 1.6;
+      const dur = (2.4 + rand() * 2.6).toFixed(1), begin = (rand() * 3).toFixed(1);
+      dots += `<circle cx="${fmt(x)}" cy="${fmt(y)}" r="${fmt(sz)}" fill="${HOT}" fill-opacity="0.6">${anim ? `<animate attributeName="opacity" values="0.15;0.9;0.15" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/>` : ''}</circle>`;
+    }
+
+    // 背景（透明模式不铺底）
+    const bg = p.bg || '#04060a';
+    const bgRect = p.transparent ? '' : `<rect width="${S}" height="${S}" fill="url(#bgGrad)"/>`;
+
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S} ${S}" width="${S}" height="${S}">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="50%" r="62%">
+      <stop offset="0%" stop-color="#0a1114"/><stop offset="100%" stop-color="${bg}"/>
+    </radialGradient>
+    <radialGradient id="coreGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="30%" stop-color="${HOT}" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="${ACC}" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${fmt(R * 0.012 * ((p.glowStrength || 9) / 9))}"/></filter>
+  </defs>
+  ${bgRect}
+  <g filter="url(#softGlow)">${out.join('\n')}</g>
+  <g opacity="0.96">${out.join('\n')}</g>
+  ${core}
+  ${dots}
+</svg>`;
+  }
+
+  // 生命之花 / 花瓣的 path 版本（供青绿风格用）
+  function flowerPaths(cx, cy, R) {
+    const u = R * 0.26;
+    let d = '';
+    const add = (x, y) => { d += `M${fmt(x - u)} ${fmt(y)}a${fmt(u)} ${fmt(u)} 0 1 0 ${fmt(2 * u)} 0a${fmt(u)} ${fmt(u)} 0 1 0 ${fmt(-2 * u)} 0`; };
+    add(cx, cy);
+    for (let i = 0; i < 6; i++) { const [x, y] = polar(cx, cy, u, (i / 6) * TAU); add(x, y); }
+    for (let i = 0; i < 12; i++) { const [x, y] = polar(cx, cy, u * 1.732, (i / 12) * TAU); add(x, y); }
+    return d;
+  }
+  function petalPaths(cx, cy, R, n) {
+    let d = '';
+    const pr = R * 0.5;
+    for (let i = 0; i < n; i++) {
+      const ang = (i / n) * TAU;
+      const px = cx + Math.cos(ang) * pr * 0.72, py = cy + Math.sin(ang) * pr * 0.72;
+      const a0 = ang + Math.PI / 2 - 0.62, a1 = ang + Math.PI / 2 + 0.62;
+      const [x0, y0] = polar(px, py, pr * 0.62, a0), [x1, y1] = polar(px, py, pr * 0.62, a1);
+      d += `M${fmt(x0)} ${fmt(y0)}A${fmt(pr * 0.62)} ${fmt(pr * 0.62)} 0 0 1 ${fmt(x1)} ${fmt(y1)}`;
+    }
+    return d;
+  }
+
+  // ---------- 主函数 ----------
+  function buildSVG(opt) {
+    const p = Object.assign({
+      size: 1000, seed: 7, wobble: 0.006,
+      rings: [1.0, 0.72], divisions: 0, spokes: false,
+      petals: 0, cross: true, centerDot: true,
+      glyphs: { count: 36, radius: 0.86, kind: 'rune' },
+      star: null, polygons: null, textRing: null, flower: false,
+      motif: 'none',
+      paper: '#f2ead6', ink: '#3a3226', glow: '#ffffff',
+      scene: 'paper', bg: '#0b0b0d', inkLight: '#efe3c8',
+      glowStrength: 9, inkWidth: 1.35, texture: 0.05,
+    }, opt || {});
+
+    if (p.style === 'teal') return buildTeal(p);
+
+    const S = p.size, cx = S / 2, cy = S / 2, R = S * 0.415;
+    const dark = p.scene === 'dark';
+    const paperFill = dark ? p.bg : p.paper;
+    const inkColor = dark ? p.inkLight : p.ink;
+    const rand = rng(p.seed);
+    const G = [];
+    const T = [];
+    const uid = 'r' + (p.seed | 0) + 'x' + Math.round(R);
+
+    // 环
+    p.rings.forEach(r => {
+      G.push(`<path d="${circleD(cx, cy, R * r, p.wobble, rand)}"/>`);
+    });
+
+    // 放射
+    if (p.spokes && p.divisions > 0) {
+      for (let i = 0; i < p.divisions; i++) {
+        const a = (i / p.divisions) * TAU - Math.PI / 2;
+        const [x1, y1] = polar(cx, cy, R * p.rings[p.rings.length - 1], a);
+        const [x2, y2] = polar(cx, cy, R * p.rings[0], a);
+        G.push(`<path d="M${fmt(x1)} ${fmt(y1)}L${fmt(x2)} ${fmt(y2)}"/>`);
+      }
+    }
+
+    // 花瓣
+    if (p.petals > 0) {
+      const rr = R * 0.46;
+      const span = TAU / p.petals;
+      for (let i = 0; i < p.petals; i++) {
+        const a0 = i * span + span * 0.5 - span * 0.42;
+        const a1 = a0 + span * 0.84;
+        G.push(`<path d="${arcD(cx, cy, rr, a0, a1)}"/>`);
+        const [mx, my] = polar(cx, cy, rr, a0 + span * 0.42);
+        const [px, py] = polar(cx, cy, rr * 0.62, a0 + span * 0.42);
+        G.push(`<path d="M${fmt(mx)} ${fmt(my)}L${fmt(px)} ${fmt(py)}"/>`);
+      }
+    }
+
+    // 芒星
+    if (p.star && p.star.points >= 3) {
+      G.push(`<path d="${starD(cx, cy, R * (p.star.radius || 0.78), p.star.points, p.star.skip || 2, p.star.rotate || 0)}"/>`);
+    }
+
+    // 多重多边形
+    if (Array.isArray(p.polygons)) {
+      p.polygons.forEach(o => {
+        G.push(`<path d="${polyD(cx, cy, R * (o.radius || 0.6), o.sides || 6, o.rotate || 0)}"/>`);
+      });
+    }
+
+    // 中心十字
+    if (p.cross) {
+      const cl = R * 0.13;
+      G.push(`<path d="M${fmt(cx - cl)} ${fmt(cy)}L${fmt(cx + cl)} ${fmt(cy)}"/>`);
+      G.push(`<path d="M${fmt(cx)} ${fmt(cy - cl)}L${fmt(cx)} ${fmt(cy + cl)}"/>`);
+    }
+
+    // 图章环
+    const gl = p.glyphs || {};
+    const GS = [];   // 符号类图章单独一组：只给「内焰 + 墨线」，不然小而闭合的图形会被大模糊糊成实心光斑
+    const symKind = ['zodiac', 'planet', 'element'].indexOf(gl.kind || 'rune') >= 0;
+    if (gl.count > 0) {
+      for (let i = 0; i < gl.count; i++) {
+        const a = (i / gl.count) * TAU;
+        const el = glyph(cx, cy, R * (gl.radius || 0.86), a, gl.kind || 'rune', rand);
+        (symKind ? GS : G).push(el);
+      }
+    }
+
+    // 生命之花
+    if (p.flower) G.push(flowerD(cx, cy, R));
+
+    if (p.motif && p.motif !== 'none') G.push(motif(p.motif, cx, cy, R * 0.92, rand));
+
+    // 环带铭文：自带一条可见环 + textPath（startOffset 75% 让文字落在正上方，从左往右读）
+    let textEl = '';
+    if (p.textRing && p.textRing.text) {
+      const tr = p.textRing;
+      const trR = R * (tr.radius || 0.9);
+      const size = Math.max(8, trR * (tr.size || 0.085));
+      const circleDd = circleD(cx, cy, trR, p.wobble * 0.4, rand);
+      G.push(`<path id="${uid}" d="${circleDd}"/>`);
+      let text = String(tr.text);
+      const maxChars = Math.floor((TAU * trR * 0.92) / (size * 0.62));
+      if (text.length > maxChars) text = text.slice(0, Math.max(0, maxChars));
+      const esc = text.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      const attrs = `font-size="${fmt(size)}" font-family="Georgia,'Times New Roman',serif" letter-spacing="${fmt(size * 0.35)}"`;
+      const tp = `<textPath href="#${uid}" startOffset="75%" text-anchor="middle">${esc}</textPath>`;
+      T.push(`<text ${attrs} fill="${p.glow}" stroke="none" opacity="0.85" filter="url(#blurTight)">${tp}</text>`);
+      T.push(`<text ${attrs} fill="${inkColor}" stroke="none">${tp}</text>`);
+      textEl = text;
+    }
+
+    if (p.centerDot) G.push(`<circle cx="${fmt(cx)}" cy="${fmt(cy)}" r="${fmt(R * 0.014)}" fill="__C__" stroke="none"/>`);
+
+    const geo = G.join('\n');
+    const geoExtra = GS.join('\n');
+
+    const layer = (color, mul, opacity, blur, extra) => {
+      const g = geo.replace(/__C__/g, color) + (extra ? '\n' + extra.replace(/__C__/g, color) : '');
+      return `<g opacity="${opacity}" filter="${blur ? 'url(#blur' + blur + ')' : 'none'}"
+        stroke="${color}" stroke-width="${fmt(p.inkWidth * mul)}" fill="none" stroke-linecap="round" stroke-linejoin="round"
+        style="color:${color}">${g}</g>`;
+    };
+
+    const noise = p.texture > 0
+      ? `<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="${p.seed}"/>
+           <feColorMatrix type="saturate" values="0"/>
+           <feComponentTransfer><feFuncA type="linear" slope="${p.texture}"/></feComponentTransfer>
+         </filter>`
+      : '';
+
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S} ${S}" width="${S}" height="${S}">
+  <defs>
+    <filter id="blurSoft" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="${p.glowStrength}"/></filter>
+    <filter id="blurTight" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="${p.glowStrength * 0.32}"/></filter>
+    <radialGradient id="paperLight" cx="50%" cy="44%" r="66%">
+      <stop offset="0%" stop-color="#fffdf4" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#fffdf4" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.18"/>
+    </radialGradient>
+    <radialGradient id="pool" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="${p.glow}" stop-opacity="0.42"/>
+      <stop offset="55%" stop-color="${p.glow}" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="${p.glow}" stop-opacity="0"/>
+    </radialGradient>
+    ${noise}
+  </defs>
+  <rect width="${S}" height="${S}" fill="${paperFill}"/>
+  <rect width="${S}" height="${S}" fill="url(#paperLight)"/>
+  ${noise ? `<rect width="${S}" height="${S}" filter="url(#grain)" opacity="0.5"/>` : ''}
+  <circle cx="${fmt(cx)}" cy="${fmt(cy)}" r="${fmt(R * 1.12)}" fill="url(#pool)"/>
+  ${layer(p.glow, 4.2, 0.5, 'Soft')}
+  ${layer(p.glow, 2.0, 0.9, 'Tight', geoExtra)}
+  ${layer(inkColor, 1.0, dark ? 0.85 : 0.95, null, geoExtra)}
+  ${T.join('\n')}
+</svg>`;
+  }
+
+  root.FaZhen = { buildSVG };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { buildSVG };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+// 法阵预设：全部走「作品集」那套青绿动态渲染（style: 'teal'）
+// 结构取自 magic.js：外双环 + 刻度环 + 符文环 + 芒星 + 纹样 + 内环 + 十字 + 核心 + 扫掠弧 + 粒子
+(function (root) {
+  'use strict';
+
+  const T = {
+    style: 'teal', size: 1000, wobble: 0.004, inkWidth: 1.0,
+    bg: '#04060a', ink: '#d6ece8', glow: '#00c9c2', hot: '#c8fff8', pink: '#e58eb0',
+    animate: true, cross: false,
+  };
+  const mk = (o) => Object.assign({}, T, o);
+
+  // 视频里的那张：外环 + 内环 + 中心十字 + 环形刻痕，换成青绿光
+  const video = {
+    id: 'video', name: '课程法阵（照视频）', group: '视频重建',
+    note: '对应视频 2:57–4:45「法阵与展开」。低清抽帧只看得出双环、中心十字与环内刻痕，这里换成青绿光重绘，刻痕用符文环表示。',
+    opt: mk({
+      seed: 21, rings: [1, 0.66],
+      runes: { count: 44, radius: 0.83 },
+      ticks: { count: 96, radius: 0.972, len: 5 },
+      cross: true, particles: { count: 70 },
+    }),
+  };
+
+  const zhanghuo = {
+    id: 'zhanghuo', name: '掌火（入门）', group: '入门',
+    note: '第一、二课。单环 + 三枚符文，对应「三根手指起掌火」。',
+    opt: mk({
+      seed: 3, rings: [0.96], runes: { count: 3, radius: 0.9 },
+      ticks: { count: 24, radius: 0.99, len: 4 },
+      cross: true, particles: { count: 26 },
+    }),
+  };
+
+  const gates = [
+    ['element', '第一门 · 元素', 'element', 4, '#ffe9c4', '四圆 + 内接三角，四元素各占一角。'],
+    ['release', '第二门 · 放能', 'release', 8, '#ffe6bd', '八道放射，表现能量外放。'],
+    ['form', '第三门 · 塑物', 'form', 4, '#d9f2ee', '三层嵌套方，形状逐层收敛。'],
+    ['soul', '第四门 · 灵魂', 'soul', 2, '#e9e3f3', '双圆交叠 + 向心螺旋。'],
+    ['space', '第五门 · 空间', 'space', 6, '#dfe9f2', '六芒与四角小方，暗示折叠与坐标。'],
+    ['time', '第六门 · 时间', 'time', 12, '#f3e7db', '十二刻度 + 螺旋臂。'],
+    ['entropy', '第七门 · 熵能', 'entropy', 7, '#e6dcd4', '弧段随机断裂，越往内越碎。'],
+  ].map(([id, name, motif, div, hot, note], i) => ({
+    id, name, note, group: '七门',
+    opt: mk({
+      seed: 41 + i * 7, rings: [1, 0.72, 0.46], motif, hot,
+      ticks: { count: 96, radius: 0.972, len: 5 },
+      runes: { count: 0 },
+      particles: { count: 60 },
+    }),
+  }));
+
+  // 传统阵型
+  const pentacle = {
+    id: 'pentacle', name: '五芒星阵', group: '传统阵型',
+    note: '白魔法的基础阵：双环 + 五芒星 + 五枚符文 + 96 刻度。五芒星象征人在天地之间。',
+    opt: mk({
+      seed: 31, rings: [1, 0.88], star: { points: 5, skip: 2, radius: 0.7, rotate: 0 },
+      ticks: { count: 96, radius: 0.972, len: 5 }, runes: { count: 5, radius: 0.83 },
+      particles: { count: 80 },
+    }),
+  };
+
+  const inverted = {
+    id: 'inverted-pentacle', name: '倒五芒星', group: '传统阵型',
+    note: '五芒星转 180°，传统上被读作「物质压过精神」的黑魔法符号。这里只作图形对照。',
+    opt: mk({
+      seed: 31, rings: [1, 0.88], star: { points: 5, skip: 2, radius: 0.7, rotate: 180 },
+      ticks: { count: 96, radius: 0.972, len: 5 }, runes: { count: 5, radius: 0.83 },
+      glow: '#7f8cff', hot: '#cfd8ff', particles: { count: 80 },
+    }),
+  };
+
+  const hexagram = {
+    id: 'hexagram', name: '六芒星阵', group: '传统阵型',
+    note: '双三角（正为火、倒为水）叠成六芒，三环加六枚符文。',
+    opt: mk({
+      seed: 47, rings: [1, 0.9, 0.72],
+      polygons: [{ sides: 3, radius: 0.72, rotate: 0 }, { sides: 3, radius: 0.72, rotate: 180 }],
+      ticks: { count: 96, radius: 0.972, len: 5 }, runes: { count: 6, radius: 0.82 },
+      particles: { count: 70 },
+    }),
+  };
+
+  const heptagram = {
+    id: 'heptagram', name: '七芒星阵', group: '传统阵型',
+    note: '{7,3} 七芒星，传统里因难操控被列为禁忌。三环 + 七道放射 + 七枚符文。',
+    opt: mk({
+      seed: 59, rings: [1, 0.9, 0.66], star: { points: 7, skip: 3, radius: 0.7, rotate: 0 },
+      ticks: { count: 42, radius: 0.972, len: 5 }, runes: { count: 7, radius: 0.84 },
+      particles: { count: 90 },
+    }),
+  };
+
+  const sigillum = {
+    id: 'sigillum', name: '神印式', group: '传统阵型',
+    note: '仿 Sigillum Dei 的构成：两圆 + 五芒星 + 三重七边形。真实的神印还有大量天使名与字母表，这里只取骨架。',
+    opt: mk({
+      seed: 71, rings: [1, 0.92], star: { points: 5, skip: 2, radius: 0.8, rotate: 0 },
+      polygons: [{ sides: 7, radius: 0.6, rotate: 0 }, { sides: 7, radius: 0.48, rotate: 12 }, { sides: 7, radius: 0.36, rotate: 25 }],
+      ticks: { count: 72, radius: 0.972, len: 4 }, runes: { count: 0 },
+      particles: { count: 60 },
+    }),
+  };
+
+  const compass = {
+    id: 'compass', name: '八方罗盘', group: '传统阵型',
+    note: '八芒 + 八向刻度 + 罗盘式外圈，用来给阵定方位。',
+    opt: mk({
+      seed: 83, rings: [1, 0.86], star: { points: 8, skip: 3, radius: 0.56, rotate: 0 },
+      ticks: { count: 64, radius: 0.972, len: 6 }, runes: { count: 16, radius: 0.9 },
+      cross: true, particles: { count: 80 },
+    }),
+  };
+
+  // 纹样
+  const flower = {
+    id: 'flower', name: '生命之花', group: '纹样',
+    note: '中心一圈 + 外两圈相切圆（19 圆），纯几何，无芒星。',
+    opt: mk({
+      seed: 97, rings: [1], flower: true,
+      ticks: { count: 64, radius: 0.975, len: 4 },
+      particles: { count: 90 },
+    }),
+  };
+
+  const mandala = {
+    id: 'mandala', name: '曼陀罗', group: '纹样',
+    note: '12 瓣花瓣环 + 双环 + 七枚符文，花瓣与符文反向转。',
+    opt: mk({
+      seed: 101, rings: [1, 0.72], petals: 12,
+      ticks: { count: 48, radius: 0.972, len: 5 }, runes: { count: 7, radius: 0.84 },
+      particles: { count: 90 },
+    }),
+  };
+
+  const list = [video, zhanghuo, ...gates, pentacle, inverted, hexagram, heptagram, sigillum, compass, flower, mandala];
+  root.FaZhenPresets = list;
+  if (typeof module !== 'undefined' && module.exports) module.exports = list;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(function(){
+  var els = {};
+  ['preset','rings','div','pet','star','skip','sr','gly','gk','ttext','tr','glow','w','wob','seed','pngSize','alpha','anim']
+    .forEach(function(id){ els[id] = document.getElementById(id); });
+  var frame = document.getElementById('frame');
+  var cur = null, idx = 0;
+
+  function groups(){
+    var order = [], map = {};
+    FaZhenPresets.forEach(function(p){
+      var g = p.group || '其它';
+      if (!map[g]) { map[g] = []; order.push(g); }
+      map[g].push(p);
+    });
+    return order.map(function(g){ return [g, map[g]]; });
+  }
+
+  function ringSets(n){ return {1:[1.0],2:[1.0,0.72],3:[1.0,0.72,0.5],4:[1.0,0.78,0.56,0.34]}[n]; }
+
+  function uiOpt(){
+    var base = cur.opt;
+    var starN = +els.star.value;
+    var o = Object.assign({}, base, {
+      rings: ringSets(Math.max(1, Math.min(4, +els.rings.value))),
+      divisions: +els.div.value,
+      spokes: +els.div.value > 0,
+      petals: +els.pet.value,
+      glyphs: { count: +els.gly.value, radius: (base.glyphs && base.glyphs.radius) || 0.86, kind: els.gk.value },
+      glowStrength: +els.glow.value,
+      inkWidth: +els.w.value,
+      wobble: +els.wob.value,
+      seed: +els.seed.value,
+      transparent: els.alpha.checked,
+      animate: els.anim.checked
+    });
+    if (starN >= 3) {
+      o.star = { points: starN, skip: +els.skip.value, radius: +els.sr.value, rotate: (base.star && base.star.rotate) || 0 };
+    } else {
+      o.star = null;
+    }
+    var t = els.ttext.value.trim();
+    o.textRing = t ? { text: t, radius: +els.tr.value, size: 0.055 } : null;
+    // 全部预设都走青绿渲染：刻度环 / 符文环由同一组滑杆控制
+    o.ticks = +els.div.value > 0 ? { count: +els.div.value, radius: 0.972, len: 5 } : null;
+    o.runes = +els.gly.value > 0 ? { count: +els.gly.value, radius: 0.877 } : null;
+    o.textRing = null;
+    return o;
+  }
+
+  function applyPreset(i){
+    idx = i;
+    cur = FaZhenPresets[i];
+    var o = cur.opt;
+    els.preset.value = String(i);
+    els.rings.value = (o.rings || [1]).length;
+    els.div.value = o.divisions || (o.ticks && o.ticks.count) || 0;
+    els.pet.value = o.petals || 0;
+    els.star.value = (o.star && o.star.points) || 0;
+    els.skip.value = (o.star && o.star.skip) || 2;
+    els.sr.value = (o.star && o.star.radius) || 0.75;
+    els.gly.value = (o.glyphs && o.glyphs.count) || (o.runes && o.runes.count) || 0;
+    els.gk.value = (o.glyphs && o.glyphs.kind) || 'rune';
+    els.ttext.value = (o.textRing && o.textRing.text) || '';
+    els.tr.value = (o.textRing && o.textRing.radius) || 0.9;
+    els.glow.value = o.glowStrength != null ? o.glowStrength : 9;
+    els.w.value = o.inkWidth || 1.1;
+    els.wob.value = o.wobble != null ? o.wobble : 0.006;
+    els.seed.value = o.seed || 7;
+    els.anim.checked = o.animate !== false;
+    els.alpha.checked = !!o.transparent;
+    document.getElementById('curName').textContent = cur.name;
+    document.getElementById('curNote').textContent = cur.group + ' · ' + cur.id;
+    draw();
+    markGal();
+  }
+
+  function draw(){
+    var o = uiOpt();
+    frame.innerHTML = FaZhen.buildSVG(o);
+    document.getElementById('note').innerHTML = '<b>' + cur.name + '</b>　' + (cur.note || '');
+    ['vRings','vDiv','vPet','vStar','vSkip','vSR','vGly','vTlen','vTr','vGlow','vW','vWob','vSeed'].forEach(function(id){
+      var key = {vRings:'rings',vDiv:'div',vPet:'pet',vStar:'star',vSkip:'skip',vSR:'sr',vGly:'gly',vTlen:'ttext',vTr:'tr',vGlow:'glow',vW:'w',vWob:'wob',vSeed:'seed'}[id];
+      var el = els[key];
+      var v = el.value;
+      if (id === 'vTlen') v = els.ttext.value.trim().length;
+      document.getElementById(id).textContent = v;
+    });
+    el_alphaToggle();
+    window.__cur = o;  }
+
+  function el_alphaToggle(){
+    // 青绿渲染支持透明底，永远可用
+    els.alpha.disabled = false;
+  }
+
+  function svgEl(){ return frame.querySelector('svg'); }
+
+  function download(name, blob){
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  }
+
+  document.getElementById('svgBtn').onclick = function(){
+    var svg = svgEl(); if (!svg) return;
+    download('fazhen-' + cur.id + '-' + els.seed.value + '.svg', new Blob([svg.outerHTML], {type:'image/svg+xml'}));
+  };
+
+  document.getElementById('pngBtn').onclick = function(){
+    var svg = svgEl(); if (!svg) return;
+    var size = +els.pngSize.value;
+    var alpha = els.alpha.checked;
+    var str = new XMLSerializer().serializeToString(svg);
+    var img = new Image();
+    img.onload = function(){
+      var c = document.createElement('canvas');
+      c.width = size; c.height = size;
+      var ctx = c.getContext('2d');
+      if (!alpha) { ctx.fillStyle = '#04060a'; ctx.fillRect(0,0,size,size); }
+      ctx.drawImage(img, 0, 0, size, size);
+      c.toBlob(function(blob){ download('fazhen-' + cur.id + '-' + size + '.png', blob); }, 'image/png');
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(str);
+  };
+
+  document.getElementById('fsBtn').onclick = function(){
+    var svg = svgEl(); if (!svg) return;
+    document.getElementById('fsInner').innerHTML = svg.outerHTML;
+    document.getElementById('fs').classList.add('on');
+  };
+  document.getElementById('fsClose').onclick = function(){ document.getElementById('fs').classList.remove('on'); };
+  document.getElementById('fs').onclick = function(e){ if (e.target.id === 'fs') this.classList.remove('on'); };
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') document.getElementById('fs').classList.remove('on'); });
+
+  document.getElementById('dice').onclick = function(){ els.seed.value = 1 + Math.floor(Math.random()*200); draw(); };
+  document.getElementById('reset').onclick = function(){ applyPreset(idx); };
+
+  ['rings','div','pet','star','skip','sr','gly','tr','glow','w','wob','seed'].forEach(function(id){ els[id].oninput = draw; });
+  els.gk.onchange = draw; els.anim.onchange = draw; els.alpha.onchange = draw;
+  els.ttext.oninput = draw;
+  els.preset.onchange = function(){ applyPreset(+els.preset.value); };
+
+  // 预设下拉 + 画廊
+  var sel = els.preset, galwrap = document.getElementById('galwrap');
+  FaZhenPresets.forEach(function(p,i){
+    var o = document.createElement('option');
+    o.value = i; o.textContent = p.group + ' · ' + p.name;
+    sel.appendChild(o);
+  });
+  var figs = [];
+  groups().forEach(function(g){
+    var list = g[1];
+    var h = document.createElement('h3');
+    h.textContent = g[0] + '（' + list.length + '）';
+    galwrap.appendChild(h);
+    var box = document.createElement('div');
+    box.className = 'gallery';
+    list.forEach(function(p){
+      var i = FaZhenPresets.indexOf(p);
+      var f = document.createElement('figure');
+      f.innerHTML = FaZhen.buildSVG(p.opt) + '<figcaption>' + p.name + '</figcaption>';
+      f.onclick = function(){ applyPreset(i); window.scrollTo({top:0, behavior:'smooth'}); };
+      box.appendChild(f);
+      figs.push([i, f]);
+    });
+    galwrap.appendChild(box);
+  });
+  document.getElementById('total').textContent = FaZhenPresets.length;
+
+  function markGal(){
+    figs.forEach(function(pair){ pair[1].classList.toggle('on', pair[0] === idx); });
+  }
+
+  applyPreset(0);
+})();
+</script>
+</body>
+</html>
